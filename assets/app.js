@@ -147,8 +147,98 @@
   let saveAccum = 0;
   let uiAccum = 0;
   let lastFrame = performance.now();
+  let isPaused = false;
+  let mainRafId = null;
+  let starsRafId = null;
+  let drawStarsFrame = null;
+  let newsIntervalId = null;
   let particleCount = 0;
   const MAX_PARTICLES = 36;
+  const MAX_IMPORT_CHARS = 100000;
+  const BUILDING_IDS = new Set(BUILDINGS.map(b => b.id));
+  const UPGRADE_IDS = new Set(UPGRADES.map(u => u.id));
+  const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(a => a.id));
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeNonNegNumber(val, fallback = 0) {
+    return (typeof val === 'number' && Number.isFinite(val) && val >= 0) ? val : fallback;
+  }
+
+  function encodeSaveCode(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function decodeSaveCode(code) {
+    if (typeof code !== 'string' || !code.length || code.length > MAX_IMPORT_CHARS) {
+      throw new Error('bad length');
+    }
+    const bin = atob(code);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function sanitizeState(parsed) {
+    const def = defaultState();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return def;
+
+    const cleanBuildings = {};
+    if (parsed.buildings && typeof parsed.buildings === 'object') {
+      for (const id of BUILDING_IDS) {
+        const count = parsed.buildings[id];
+        if (typeof count === 'number' && Number.isFinite(count) && count >= 0) {
+          cleanBuildings[id] = Math.min(10000, Math.floor(count));
+        }
+      }
+    }
+
+    const cleanUpgrades = Array.isArray(parsed.upgrades)
+      ? Array.from(new Set(parsed.upgrades.filter(id => typeof id === 'string' && UPGRADE_IDS.has(id))))
+      : [];
+    const cleanAchievements = Array.isArray(parsed.achievements)
+      ? Array.from(new Set(parsed.achievements.filter(id => typeof id === 'string' && ACHIEVEMENT_IDS.has(id))))
+      : [];
+
+    const ps = (parsed.settings && typeof parsed.settings === 'object') ? parsed.settings : {};
+    const pst = (parsed.stats && typeof parsed.stats === 'object') ? parsed.stats : {};
+    const rawName = typeof parsed.farmName === 'string' ? parsed.farmName.trim().slice(0, 24) : '';
+
+    return {
+      version: 1,
+      farmName: rawName || def.farmName,
+      bananas: safeNonNegNumber(parsed.bananas, 0),
+      heavenlyChips: Math.floor(safeNonNegNumber(parsed.heavenlyChips, 0)),
+      buildings: cleanBuildings,
+      upgrades: cleanUpgrades,
+      achievements: cleanAchievements,
+      settings: {
+        sound: typeof ps.sound === 'boolean' ? ps.sound : def.settings.sound,
+        haptics: typeof ps.haptics === 'boolean' ? ps.haptics : def.settings.haptics,
+      },
+      stats: {
+        totalClicks: Math.floor(safeNonNegNumber(pst.totalClicks, 0)),
+        totalCrits: Math.floor(safeNonNegNumber(pst.totalCrits, 0)),
+        goldenClicks: Math.floor(safeNonNegNumber(pst.goldenClicks, 0)),
+        totalEarned: safeNonNegNumber(pst.totalEarned, 0),
+        lifetimeEarned: safeNonNegNumber(pst.lifetimeEarned, 0),
+        ascensions: Math.floor(safeNonNegNumber(pst.ascensions, 0)),
+        startedAt: safeNonNegNumber(pst.startedAt, def.stats.startedAt),
+      },
+      lastSavedAt: safeNonNegNumber(parsed.lastSavedAt, Date.now()),
+    };
+  }
 
   // ===================== AUDIO =====================
   let audioCtx = null;
@@ -409,18 +499,29 @@
     resize();
     window.addEventListener('resize', resize);
 
+    let lastStarDraw = 0;
+    const STAR_FRAME_MS = 33; // Cap starfield at ~30 FPS to save battery on 90/120Hz screens
+
     function draw(t) {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (const s of stars) {
-        const alpha = s.a * (0.6 + 0.4 * Math.sin(t * s.sp + s.x));
-        ctx.fillStyle = `rgba(${s.hue},${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+      if (isPaused) {
+        starsRafId = null;
+        return;
       }
-      requestAnimationFrame(draw);
+      if (t - lastStarDraw >= STAR_FRAME_MS) {
+        lastStarDraw = t;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (const s of stars) {
+          const alpha = s.a * (0.6 + 0.4 * Math.sin(t * s.sp + s.x));
+          ctx.fillStyle = `rgba(${s.hue},${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      starsRafId = requestAnimationFrame(draw);
     }
-    requestAnimationFrame(draw);
+    drawStarsFrame = draw;
+    if (!isPaused) starsRafId = requestAnimationFrame(draw);
   }
 
   // ===================== VISUAL FX =====================
@@ -968,7 +1069,7 @@
           <button id="resetBtn" class="danger-btn" type="button">🗑️ Сбросить весь прогресс</button>
         </div>
         <div class="hero-sub" style="text-align:center;margin-top:14px;font-size:11px;opacity:0.65;">
-          Neon Banana v1.1.0<br/>${devInfo}
+          Neon Banana v1.1.1<br/>${escapeHtml(devInfo)}
         </div>
       `;
       $('saveNowBtn').addEventListener('click', () => {
@@ -976,10 +1077,10 @@
         showToast('Прогресс сохранён!', '💾');
       });
       $('exportBtn').addEventListener('click', () => {
-        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const code = encodeSaveCode(state);
         showModal(
           'Экспорт сейва',
-          `Скопируй код или поделись им:<textarea rows="4" readonly id="expBox">${code}</textarea>`,
+          `Скопируй код или поделись им:<textarea rows="4" readonly id="expBox">${escapeHtml(code)}</textarea>`,
           [
             { label: 'Поделиться', className: 'secondary-btn', onClick: () => {
               if (window.BananaNative && window.BananaNative.shareText) {
@@ -1002,9 +1103,11 @@
             { label: 'Загрузить', className: 'primary-btn', onClick: () => {
               try {
                 const raw = $('impBox').value.trim();
-                const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-                if (typeof parsed.bananas !== 'number') throw new Error('bad');
-                state = Object.assign(defaultState(), parsed);
+                const parsed = decodeSaveCode(raw);
+                if (!parsed || typeof parsed.bananas !== 'number' || !Number.isFinite(parsed.bananas)) {
+                  throw new Error('bad');
+                }
+                state = sanitizeState(parsed);
                 saveGame();
                 updateCursorRing();
                 updateMilkLevel();
@@ -1086,16 +1189,7 @@
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        const def = defaultState();
-        state = {
-          ...def,
-          ...parsed,
-          settings: { ...def.settings, ...(parsed.settings || {}) },
-          stats: { ...def.stats, ...(parsed.stats || {}) },
-          buildings: parsed.buildings || {},
-          upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades : [],
-          achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
-        };
+        state = sanitizeState(parsed);
       } catch (_) {
         state = defaultState();
       }
@@ -1121,6 +1215,10 @@
 
   // ===================== MAIN LOOP =====================
   function tick(now) {
+    if (isPaused) {
+      mainRafId = null;
+      return;
+    }
     const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
 
@@ -1166,7 +1264,7 @@
       }
     }
 
-    requestAnimationFrame(tick);
+    mainRafId = requestAnimationFrame(tick);
   }
 
   function updateDrawerAffordability() {
@@ -1199,11 +1297,33 @@
     root.setProperty('--inset-left', `${left}px`);
     root.setProperty('--inset-right', `${right}px`);
   };
-  window.__bananaSave = () => saveGame();
-  window.__bananaResume = () => {
+  function pauseLoops() {
+    if (isPaused) return;
+    isPaused = true;
+    saveGame();
+    if (mainRafId !== null) { cancelAnimationFrame(mainRafId); mainRafId = null; }
+    if (starsRafId !== null) { cancelAnimationFrame(starsRafId); starsRafId = null; }
+    if (audioCtx && audioCtx.state === 'running') {
+      audioCtx.suspend().catch(() => {});
+    }
+  }
+
+  function resumeLoops() {
+    if (!isPaused) return;
+    isPaused = false;
     lastFrame = performance.now();
     renderCounters();
-  };
+    if (mainRafId === null) mainRafId = requestAnimationFrame(tick);
+    if (starsRafId === null && drawStarsFrame) starsRafId = requestAnimationFrame(drawStarsFrame);
+  }
+
+  window.__bananaSave = () => saveGame();
+  window.__bananaPause = pauseLoops;
+  window.__bananaResume = resumeLoops;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseLoops();
+    else resumeLoops();
+  });
   window.__bananaBack = () => {
     if (!el.modalBackdrop.classList.contains('hidden')) {
       closeModal();
@@ -1262,11 +1382,11 @@
     el.farmNameBtn.addEventListener('click', () => {
       showModal(
         'Название фермы',
-        `<input id="nameInput" maxlength="24" value="${state.farmName.replace(/"/g, '&quot;')}" />`,
+        `<input id="nameInput" maxlength="24" value="${escapeHtml(state.farmName)}" />`,
         [
           { label: 'Отмена', className: 'secondary-btn', onClick: closeModal },
           { label: 'Сохранить', className: 'primary-btn', onClick: () => {
-            const val = $('nameInput').value.trim();
+            const val = $('nameInput').value.trim().slice(0, 24);
             if (val) {
               state.farmName = val;
               saveGame();
@@ -1283,10 +1403,12 @@
       if (e.target === el.modalBackdrop) closeModal();
     });
 
-    // Rotating news ticker
-    setInterval(() => {
+    // Rotating news ticker (skipped when paused in background)
+    newsIntervalId = setInterval(() => {
+      if (isPaused) return;
       el.newsTicker.style.opacity = '0';
       setTimeout(() => {
+        if (isPaused) return;
         newsIndex = (newsIndex + 1) % NEWS.length;
         el.newsTicker.textContent = NEWS[newsIndex];
         el.newsTicker.style.opacity = '1';
@@ -1302,18 +1424,5 @@
   updateMilkLevel();
   scheduleNextGolden();
   renderCounters();
-  requestAnimationFrame(tick);
-
-  // Expose minimal debug hook for automated testing
-  window.__bananaDebug = {
-    getState: () => state,
-    getTotalCps,
-    getClickPower,
-    spawnGoldenBanana,
-    openTab,
-    closeDrawer,
-    buyBuilding,
-    buyUpgrade,
-    fmt,
-  };
+  mainRafId = requestAnimationFrame(tick);
 })();

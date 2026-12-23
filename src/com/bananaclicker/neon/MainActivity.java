@@ -37,6 +37,9 @@ public class MainActivity extends Activity {
     private static final String PREFS_NAME = "neon_banana_prefs";
     private static final String KEY_SAVE = "game_save_v1";
     private static final String KEY_LAST_CRASH = "last_crash_log";
+    private static final String ALLOWED_ASSET_PREFIX = "file:///android_asset/";
+    private static final int MAX_SAVE_CHARS = 262_144;
+    private static final int MAX_SHARE_CHARS = 65_536;
 
     private WebView webView;
     private FrameLayout root;
@@ -132,10 +135,28 @@ public class MainActivity extends Activity {
         settings.setDefaultTextEncodingName("UTF-8");
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setGeolocationEnabled(false);
+        settings.setSaveFormData(false);
 
         wv.addJavascriptInterface(new BananaBridge(this), "BananaNative");
 
         wv.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                if (request == null || request.getUrl() == null) return true;
+                String url = request.getUrl().toString();
+                return !url.startsWith(ALLOWED_ASSET_PREFIX);
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return url == null || !url.startsWith(ALLOWED_ASSET_PREFIX);
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
@@ -295,8 +316,9 @@ public class MainActivity extends Activity {
         super.onPause();
         try {
             if (webView != null) {
-                webView.evaluateJavascript("window.__bananaSave && window.__bananaSave();", null);
+                webView.evaluateJavascript("window.__bananaPause && window.__bananaPause();", null);
                 webView.onPause();
+                webView.pauseTimers();
             }
         } catch (Throwable ignored) {
         }
@@ -307,6 +329,7 @@ public class MainActivity extends Activity {
         super.onResume();
         try {
             if (webView != null) {
+                webView.resumeTimers();
                 webView.onResume();
                 webView.evaluateJavascript("window.__bananaResume && window.__bananaResume();", null);
             }
@@ -388,7 +411,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveData(String json) {
             try {
-                if (json == null) return;
+                if (json == null || json.length() > MAX_SAVE_CHARS) return;
                 prefs.edit().putString(KEY_SAVE, json).apply();
             } catch (Throwable ignored) {
             }
@@ -428,7 +451,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void shareText(String text) {
             try {
-                if (text == null || text.isEmpty()) return;
+                if (text == null || text.isEmpty() || text.length() > MAX_SHARE_CHARS) return;
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 intent.setType("text/plain");
                 intent.putExtra(Intent.EXTRA_TEXT, text);

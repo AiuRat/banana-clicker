@@ -3,7 +3,7 @@
 Лёгкий неоновый Android-кликер в духе Cookie Clicker: один `WebView` с HTML/CSS/JS и минимальная Java-обёртка **без Gradle** — APK собирается напрямую через утилиты Android SDK (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`).
 
 - **Package:** `com.bananaclicker.neon`
-- **Версия:** `1.1.0` (`versionCode 2`)
+- **Версия:** `1.1.1` (`versionCode 3`)
 - **Android:** `minSdk 26` (Android 8.0+), `targetSdk 35`
 
 ## Что внутри
