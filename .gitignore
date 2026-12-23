@@ -1,0 +1,29 @@
+# Build outputs
+build/
+out/
+*.class
+*.dex
+
+# Signed / packaged Android artifacts
+*.apk
+*.aab
+*.idsig
+*.ap_
+
+# Signing keys and local secrets (NEVER commit)
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+.env
+.env.*
+
+# IDE / OS junk
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

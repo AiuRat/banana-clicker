@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0A2A" />
+  <title>Neon Banana Clicker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cosmic animated background -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas id="starsCanvas"></canvas>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <button id="farmNameBtn" class="farm-pill" type="button" title="Переименовать">
+        <span class="dot"></span>
+        <span id="farmNameText">Неоновая ферма</span>
+      </button>
+      <div class="top-actions">
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="Звук">
+          <svg id="soundIconOn" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="hapticBtn" class="icon-btn" type="button" aria-label="Вибрация">
+          <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- News Ticker (Cookie Clicker style) -->
+    <div class="ticker-wrap">
+      <div id="newsTicker" class="ticker-text">Добро пожаловать в Neon Banana! Нажми на банан в центре экрана.</div>
+    </div>
+
+    <!-- Counter Block -->
+    <section class="counter-block">
+      <div class="banana-count-row">
+        <span id="bananaCount" class="banana-count">0</span>
+      </div>
+      <div class="banana-label">бананов</div>
+      <div class="bps-row">
+        <span class="bps-chip">
+          <span class="pulse-dot"></span>
+          <span id="bpsText">0 / сек</span>
+        </span>
+        <span id="clickPowerChip" class="bps-chip secondary">
+          <span id="clickPowerText">+1 / клик</span>
+        </span>
+      </div>
+      <div id="buffContainer" class="buff-container"></div>
+    </section>
+
+    <!-- Center Banana Arena -->
+    <main id="arena" class="arena">
+      <!-- Milk wave rising from bottom based on achievements -->
+      <div id="milkWrap" class="milk-wrap" aria-hidden="true">
+        <div class="milk-wave wave-1"></div>
+        <div class="milk-wave wave-2"></div>
+      </div>
+
+      <!-- Rotating neon sunburst rays -->
+      <div id="sunburst" class="sunburst" aria-hidden="true"></div>
+      <!-- Glowing halo behind banana -->
+      <div id="bananaHalo" class="banana-halo" aria-hidden="true"></div>
+      <!-- Orbiting cursors ring -->
+      <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
+
+      <!-- Hero Banana Button -->
+      <button id="bananaBtn" class="banana-btn" type="button" aria-label="Кликнуть по банану">
+        <svg id="bananaSvg" class="banana-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Ripe real yellow banana body gradient -->
+            <linearGradient id="bananaBodyGrad" x1="48" y1="204" x2="188" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D97706" />
+              <stop offset="12%" stop-color="#F59E0B" />
+              <stop offset="34%" stop-color="#FACC15" />
+              <stop offset="62%" stop-color="#FDE047" />
+              <stop offset="86%" stop-color="#FEF08A" />
+              <stop offset="96%" stop-color="#D9F99D" />
+              <stop offset="100%" stop-color="#A3B92A" />
+            </linearGradient>
+
+            <!-- Rich warm underside shading for 3D plumpness -->
+            <linearGradient id="bananaShadeGrad" x1="72" y1="208" x2="206" y2="86" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#92400E" stop-opacity="0.62" />
+              <stop offset="38%" stop-color="#B45309" stop-opacity="0.38" />
+              <stop offset="76%" stop-color="#CA8A04" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#713F12" stop-opacity="0.35" />
+            </linearGradient>
+
+            <!-- Upper curved face highlight -->
+            <linearGradient id="bananaShineGrad" x1="70" y1="184" x2="176" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.15" />
+              <stop offset="45%" stop-color="#FEF9C3" stop-opacity="0.72" />
+              <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2" />
+            </linearGradient>
+
+            <!-- Soft cool-purple ambient rim reflection -->
+            <linearGradient id="bananaRimGrad" x1="56" y1="196" x2="206" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#78350F" stop-opacity="0.65" />
+              <stop offset="50%" stop-color="#A16207" stop-opacity="0.5" />
+              <stop offset="100%" stop-color="#65A30D" stop-opacity="0.6" />
+            </linearGradient>
+
+            <!-- Woody brown stem -->
+            <linearGradient id="stemGrad" x1="172" y1="54" x2="198" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#84CC16" />
+              <stop offset="28%" stop-color="#78350F" />
+              <stop offset="78%" stop-color="#5C2D0C" />
+              <stop offset="100%" stop-color="#3B1D08" />
+            </linearGradient>
+
+            <!-- Dark blossom tip -->
+            <radialGradient id="tipGrad" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#5C2D0C" />
+              <stop offset="100%" stop-color="#271204" />
+            </radialGradient>
+
+            <!-- Soft golden aura behind banana -->
+            <filter id="bananaAura" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="10" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Subtle golden glow halo -->
+          <path d="M180 48 C196 62 206 90 198 126 C188 172 146 208 78 214 C54 216 32 210 29 199 C26 188 38 178 54 175 C106 165 144 134 158 88 C164 68 164 52 170 46 C173 43 177 45 180 48 Z"
+                fill="#FACC15" opacity="0.24" filter="url(#bananaAura)" />
+
+          <!-- Woody curved stem -->
+          <path d="M167 48 C170 39 175 28 182 21 C186 18 192 18 196 22 C199 25 198 30 195 33 C189 39 186 45 183 52 Z"
+                fill="url(#stemGrad)" stroke="#3B1D08" stroke-width="2" stroke-linejoin="round" />
+          <!-- Stem cut end -->
+          <ellipse cx="190" cy="24" rx="6.5" ry="4" transform="rotate(36 190 24)" fill="#9A5B25" stroke="#3B1D08" stroke-width="1.2" />
+
+          <!-- Main plump realistic yellow banana silhouette -->
+          <path d="M180 48 C196 62 206 90 198 126 C188 172 146 208 78 214 C54 216 32 210 29 199 C26 188 38 178 54 175 C106 165 144 134 158 88 C164 68 164 52 170 46 C173 43 177 45 180 48 Z"
+                fill="url(#bananaBodyGrad)" stroke="url(#bananaRimGrad)" stroke-width="2.6" stroke-linejoin="round" />
+
+          <!-- Lower shadow curve (makes banana look round & juicy) -->
+          <path d="M188 64 C200 81 204 104 196 132 C185 174 144 206 79 213 C58 215 41 212 34 206 C48 207 69 204 92 197 C146 181 182 144 189 96 C191 84 190 73 188 64 Z"
+                fill="url(#bananaShadeGrad)" />
+
+          <!-- Realistic main center ridge along banana peel -->
+          <path d="M174 52 C181 80 174 126 142 162 C114 193 74 203 38 201"
+                stroke="#B45309" stroke-opacity="0.42" stroke-width="3.2" stroke-linecap="round" />
+
+          <!-- Secondary subtle inner ridge -->
+          <path d="M166 56 C166 84 156 122 126 154 C102 179 72 190 46 191"
+                stroke="#FDE68A" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Bright glossy sunlight specular highlight -->
+          <path d="M170 59 C174 84 166 120 137 154 C113 181 82 193 58 195 C85 187 112 172 134 145 C156 118 167 86 170 59 Z"
+                fill="url(#bananaShineGrad)" />
+
+          <!-- Tiny realistic ripe sugar freckles -->
+          <ellipse cx="145" cy="148" rx="2.4" ry="1.4" transform="rotate(-38 145 148)" fill="#92400E" opacity="0.38" />
+          <ellipse cx="132" cy="164" rx="1.8" ry="1.1" transform="rotate(-25 132 164)" fill="#78350F" opacity="0.34" />
+          <ellipse cx="164" cy="112" rx="1.7" ry="1.1" transform="rotate(-58 164 112)" fill="#92400E" opacity="0.28" />
+          <ellipse cx="96" cy="186" rx="2.1" ry="1.2" transform="rotate(-14 96 186)" fill="#92400E" opacity="0.32" />
+
+          <!-- Dark brown blossom tip -->
+          <path d="M31 196 C25 196 20 199 21 204 C22 208 28 210 34 207 C37 205 36 197 31 196 Z"
+                fill="url(#tipGrad)" stroke="#1C0C02" stroke-width="1.2" stroke-linejoin="round" />
+
+          <!-- Subtle sparkles around banana -->
+          <path class="sparkle s1" d="M68 72 L72 82 L82 86 L72 90 L68 100 L64 90 L54 86 L64 82 Z" fill="#FEF08A" />
+          <path class="sparkle s2" d="M212 152 L215 159 L222 162 L215 165 L212 172 L209 165 L202 162 L209 159 Z" fill="#BAE6FD" />
+          <circle class="sparkle s3" cx="102" cy="52" r="3.4" fill="#E9D5FF" />
+          <circle class="sparkle s4" cx="216" cy="96" r="3" fill="#FDE047" />
+          <circle class="sparkle s5" cx="144" cy="216" r="3.2" fill="#7DD3FC" />
+        </svg>
+      </button>
+
+      <!-- Floating effects layer -->
+      <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+      <!-- Golden Banana spawn layer -->
+      <button id="goldenBanana" class="golden-banana hidden" type="button" aria-label="Золотой банан">
+        <span class="golden-glow"></span>
+        <span class="golden-emoji">🍌</span>
+        <span class="golden-badge">★</span>
+      </button>
+
+      <!-- Combo indicator -->
+      <div id="comboPill" class="combo-pill hidden">
+        <span id="comboText">×1.0</span>
+        <div class="combo-bar"><div id="comboBarFill" class="combo-bar-fill"></div></div>
+      </div>
+
+      <!-- Quick buy hint strip above tabs -->
+      <div id="nextUpgradeStrip" class="quick-strip hidden">
+        <span id="quickStripText">Доступно улучшение!</span>
+        <button id="quickStripBtn" type="button">Открыть</button>
+      </div>
+    </main>
+
+    <!-- Bottom Sheet Drawer (for Buildings / Upgrades / Achievements / Prestige / More) -->
+    <section id="drawer" class="drawer hidden" aria-live="polite">
+      <div class="drawer-handle-row">
+        <div class="drawer-grabber"></div>
+      </div>
+      <div class="drawer-header">
+        <h2 id="drawerTitle">Магазин</h2>
+        <div id="buyModeGroup" class="buy-modes">
+          <button data-mode="1" class="mode-btn active" type="button">×1</button>
+          <button data-mode="10" class="mode-btn" type="button">×10</button>
+          <button data-mode="max" class="mode-btn" type="button">MAX</button>
+        </div>
+        <button id="drawerCloseBtn" class="close-btn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </section>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn" data-tab="buildings" type="button">
+        <span class="tab-icon">🏪</span>
+        <span class="tab-label">Здания</span>
+        <span id="badgeBuildings" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" data-tab="upgrades" type="button">
+        <span class="tab-icon">⚡</span>
+        <span class="tab-label">Апгрейды</span>
+        <span id="badgeUpgrades" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" data-tab="achievements" type="button">
+        <span class="tab-icon">🏆</span>
+        <span class="tab-label">Ачивки</span>
+        <span id="badgeAchievements" class="tab-badge dot-badge hidden"></span>
+      </button>
+      <button class="tab-btn" data-tab="prestige" type="button">
+        <span class="tab-icon">🌌</span>
+        <span class="tab-label">Престиж</span>
+        <span id="badgePrestige" class="tab-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" data-tab="more" type="button">
+        <span class="tab-icon">⚙️</span>
+        <span class="tab-label">Ещё</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Generic Modal (Rename / Offline / Prestige / Export / Import) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle">Заголовок</h3>
+      <div id="modalContent" class="modal-content"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

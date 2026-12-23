@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft golden glow -->
+    <path
+        android:fillColor="#30FACC15"
+        android:pathData="M54,55m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+    <!-- Realistic plump yellow banana body -->
+    <path
+        android:pathData="M71,27 C75,32 78,43 73,56 C67,70 53,79 34,80 C28,80 24,78 24,75 C24,72 28,70 33,69 C48,66 59,57 63,43 C65,36 65,30 67,27 C68,26 70,26 71,27 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#CA8A04">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="28"
+                android:startY="78"
+                android:endX="72"
+                android:endY="28"
+                android:type="linear">
+                <item android:color="#EAB308" android:offset="0" />
+                <item android:color="#FDE047" android:offset="0.52" />
+                <item android:color="#FEF08A" android:offset="0.78" />
+                <item android:color="#A3E635" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Inner highlight -->
+    <path
+        android:fillColor="#65FFFFFF"
+        android:pathData="M67,33 C68,42 64,56 50,67 C43,72 35,74 31,73 C45,69 57,59 62,43 C64,38 65,35 67,33 Z" />
+    <!-- Woody stem -->
+    <path
+        android:fillColor="#78350F"
+        android:pathData="M66,28 L69,21 L73,23 L70,29 Z" />
+    <!-- Blossom tip -->
+    <path
+        android:fillColor="#451A03"
+        android:pathData="M24,75 C23,76 22,78 24,79 C26,79 27,78 28,76 Z" />
+</vector>
