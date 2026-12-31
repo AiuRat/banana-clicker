@@ -755,45 +755,72 @@
     });
   }
 
-  // ===================== STARFIELD CANVAS =====================
+  // ===================== CONFETTI SPARKLE CANVAS =====================
   function initStars() {
     const canvas = el.starsCanvas;
     const ctx = canvas.getContext('2d');
-    let stars = [];
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PALETTE = [
+      '245,158,11',  // mango gold
+      '236,72,153',  // candy pink
+      '14,165,233',  // sky pop
+      '124,58,237',  // grape pop
+      '22,163,74',   // mint green
+    ];
+    let dots = [];
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars = Array.from({ length: 56 }, () => ({
+      dots = Array.from({ length: 28 }, () => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        r: Math.random() * 1.9 + 0.5,
-        a: Math.random() * 0.7 + 0.24,
-        sp: Math.random() * 0.014 + 0.005,
-        hue: Math.random() > 0.45 ? '226,220,255' : '165,243,252',
+        r: Math.random() * 4 + 2,
+        a: Math.random() * 0.24 + 0.14,
+        sp: Math.random() * 0.002 + 0.0008,
+        rgb: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        shape: Math.random() > 0.45 ? 'dot' : 'diamond',
       }));
+      paint(0);
+    }
+
+    function paint(t) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const s of dots) {
+        const pulse = prefersReduced ? 1 : (0.72 + 0.28 * Math.sin(t * s.sp + s.x));
+        const alpha = s.a * pulse;
+        ctx.fillStyle = `rgba(${s.rgb},${alpha.toFixed(2)})`;
+        if (s.shape === 'diamond') {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-s.r * 0.72, -s.r * 0.72, s.r * 1.44, s.r * 1.44);
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
 
     resize();
     window.addEventListener('resize', resize);
+    if (prefersReduced) {
+      drawStarsFrame = () => paint(0);
+      return;
+    }
 
     let lastStarDraw = 0;
-    const STAR_FRAME_MS = 33; // ~30 FPS cap saves battery on 90/120Hz phones
+    const STAR_FRAME_MS = 40; // ~25 FPS cap saves battery on 90/120Hz phones
 
     function draw(t) {
       if (isPaused) { starsRafId = null; return; }
       if (t - lastStarDraw >= STAR_FRAME_MS) {
         lastStarDraw = t;
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        for (const s of stars) {
-          const alpha = s.a * (0.6 + 0.4 * Math.sin(t * s.sp + s.x));
-          ctx.fillStyle = `rgba(${s.hue},${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        paint(t);
       }
       starsRafId = requestAnimationFrame(draw);
     }
@@ -1151,7 +1178,7 @@
     const html = `
       <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px;">
         <span>Мана: ${mana} / ${maxMana}</span>
-        <span style="color:#67e8f9;">+${getManaRegenPerSec().toFixed(1)}/с</span>
+        <span class="mana-regen">+${getManaRegenPerSec().toFixed(1)}/с</span>
       </div>
       <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
 
@@ -1573,16 +1600,23 @@
       drawerCloseTimer = null;
     }
     if (animateSlide && !el.drawer.classList.contains('hidden')) {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.drawer.classList.add('dragging');
-      el.drawer.style.transition = 'transform 0.18s cubic-bezier(0.4, 0, 1, 1)';
+      el.drawer.style.transition = prefersReduced ? 'none' : 'transform 0.18s cubic-bezier(0.4, 0, 1, 1)';
       el.drawer.style.transform = 'translateY(100%)';
-      el.drawerBackdrop.style.transition = 'opacity 0.18s ease';
+      el.drawerBackdrop.style.transition = prefersReduced ? 'none' : 'opacity 0.18s ease';
       el.drawerBackdrop.style.opacity = '0';
-      drawerCloseTimer = setTimeout(() => {
+      if (prefersReduced) {
         el.drawer.classList.add('hidden');
         el.drawerBackdrop.classList.add('hidden');
         resetDrawerMotion();
-      }, 185);
+      } else {
+        drawerCloseTimer = setTimeout(() => {
+          el.drawer.classList.add('hidden');
+          el.drawerBackdrop.classList.add('hidden');
+          resetDrawerMotion();
+        }, 185);
+      }
     } else {
       el.drawer.classList.add('hidden');
       el.drawerBackdrop.classList.add('hidden');
@@ -1668,7 +1702,7 @@
               <div class="card-icon">${getBuildingIcon(b, hero)}</div>
               <div class="card-info">
                 <div class="card-title-row">
-                  <span class="card-title">${b.name}${lv > 0 ? ` <small style="color:#67e8f9">Ур.${lv}</small>` : ''}</span>
+                  <span class="card-title">${b.name}${lv > 0 ? ` <small class="bld-lv">Ур.${lv}</small>` : ''}</span>
                   <span class="card-count">${owned}</span>
                 </div>
                 <div class="card-desc">${b.desc}</div>

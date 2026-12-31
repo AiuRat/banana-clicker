@@ -271,10 +271,10 @@
       perkType: 'globalBonus',
       perkValue: 0.10,
       theme: {
-        bg1: '#07051c', bg2: '#140d3f', bg3: '#0a254d',
-        accentA: '#8b5cf6', accentB: '#38bdf8', accentC: '#facc15',
-        halo: 'rgba(168,85,247,0.44)', halo2: 'rgba(56,189,248,0.22)',
-        countGrad: 'linear-gradient(120deg, #f5f3ff 0%, #fde68a 42%, #38bdf8 100%)',
+        bg1: '#fff7d6', bg2: '#ffe794', bg3: '#d8f3ff',
+        accentA: '#7c3aed', accentB: '#0284c7', accentC: '#f59e0b',
+        halo: 'rgba(250,204,21,0.52)', halo2: 'rgba(56,189,248,0.28)',
+        countGrad: 'linear-gradient(180deg, #2e1065 0%, #6d28d9 62%, #0369a1 100%)',
       },
       sfx: { base: 290, type: 'triangle', slide: 1.45 },
       news: [
@@ -306,10 +306,10 @@
       perkType: 'critBonus',
       perkValue: 0.05,
       theme: {
-        bg1: '#1a060e', bg2: '#3b0e20', bg3: '#4a1b0a',
-        accentA: '#f43f5e', accentB: '#fb923c', accentC: '#facc15',
-        halo: 'rgba(244,63,94,0.45)', halo2: 'rgba(251,146,60,0.26)',
-        countGrad: 'linear-gradient(120deg, #fff1f2 0%, #fdba74 45%, #fde047 100%)',
+        bg1: '#fff0e6', bg2: '#ffd4bc', bg3: '#ffebb0',
+        accentA: '#e11d48', accentB: '#ea580c', accentC: '#f59e0b',
+        halo: 'rgba(251,113,133,0.44)', halo2: 'rgba(251,146,60,0.34)',
+        countGrad: 'linear-gradient(180deg, #4c0519 0%, #be123c 60%, #c2410c 100%)',
       },
       sfx: { base: 420, type: 'sawtooth', slide: 1.65 },
       news: [
@@ -341,10 +341,10 @@
       perkType: 'milkBonus',
       perkValue: 0.15,
       theme: {
-        bg1: '#0d061f', bg2: '#231048', bg3: '#102446',
-        accentA: '#e879f9', accentB: '#67e8f9', accentC: '#f9a8d4',
-        halo: 'rgba(232,121,249,0.42)', halo2: 'rgba(103,232,249,0.24)',
-        countGrad: 'linear-gradient(120deg, #fdf4ff 0%, #f9a8d4 44%, #67e8f9 100%)',
+        bg1: '#f4eeff', bg2: '#e2d2ff', bg3: '#d8f6ff',
+        accentA: '#9333ea', accentB: '#db2777', accentC: '#0891b2',
+        halo: 'rgba(192,132,252,0.46)', halo2: 'rgba(244,114,182,0.28)',
+        countGrad: 'linear-gradient(180deg, #3b0764 0%, #7e22ce 55%, #be185d 100%)',
       },
       sfx: { base: 360, type: 'sine', slide: 1.28 },
       news: [
@@ -376,10 +376,10 @@
       perkType: 'goldBonus',
       perkValue: 0.18,
       theme: {
-        bg1: '#1a0714', bg2: '#3f1128', bg3: '#3b1c0e',
-        accentA: '#fb7185', accentB: '#fdba74', accentC: '#86efac',
-        halo: 'rgba(251,113,133,0.45)', halo2: 'rgba(253,186,116,0.26)',
-        countGrad: 'linear-gradient(120deg, #fff7ed 0%, #fda4af 45%, #fde047 100%)',
+        bg1: '#fff1f3', bg2: '#ffd5dd', bg3: '#ffedc2',
+        accentA: '#db2777', accentB: '#ea580c', accentC: '#16a34a',
+        halo: 'rgba(251,113,133,0.42)', halo2: 'rgba(253,186,116,0.34)',
+        countGrad: 'linear-gradient(180deg, #500724 0%, #be185d 56%, #c2410c 100%)',
       },
       sfx: { base: 310, type: 'sine', slide: 1.55 },
       news: [
@@ -621,11 +621,11 @@
 
   // Milk colors change visually as you unlock more achievements (like Cookie Clicker!)
   const MILK_TIERS = [
-    { min: 0,  c1: 'rgba(139,92,246,0.44)', c2: 'rgba(56,189,248,0.34)', name: 'Неоновое' },
-    { min: 8,  c1: 'rgba(56,189,248,0.48)', c2: 'rgba(167,139,250,0.38)', name: 'Голубое' },
-    { min: 16, c1: 'rgba(244,114,182,0.46)',c2: 'rgba(139,92,246,0.36)', name: 'Ягодное' },
-    { min: 26, c1: 'rgba(251,191,36,0.46)', c2: 'rgba(249,115,22,0.34)', name: 'Карамельное' },
-    { min: 38, c1: 'rgba(103,232,249,0.52)',c2: 'rgba(232,121,249,0.42)', name: 'Звёздное' },
+    { min: 0,  c1: 'rgba(255,253,245,0.84)', c2: 'rgba(254,240,138,0.52)', name: 'Сливочное' },
+    { min: 8,  c1: 'rgba(186,230,253,0.72)', c2: 'rgba(196,181,253,0.52)', name: 'Небесное' },
+    { min: 16, c1: 'rgba(251,207,232,0.72)', c2: 'rgba(244,114,182,0.40)', name: 'Ягодное' },
+    { min: 26, c1: 'rgba(254,215,170,0.76)', c2: 'rgba(251,191,36,0.44)',  name: 'Карамельное' },
+    { min: 38, c1: 'rgba(167,243,208,0.72)', c2: 'rgba(125,211,252,0.50)', name: 'Праздничное' },
   ];
 
   window.CLICKER_DATA = {
