@@ -5,246 +5,139 @@
   const HERO_SVGS = {
     banana: `
       <svg class="hero-svg hero-svg-banana" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bnBody" x1="48" y1="204" x2="188" y2="42" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#D97706" />
-            <stop offset="16%" stop-color="#F59E0B" />
-            <stop offset="40%" stop-color="#FACC15" />
-            <stop offset="72%" stop-color="#FDE047" />
-            <stop offset="90%" stop-color="#FEF08A" />
-            <stop offset="100%" stop-color="#A3B92A" />
-          </linearGradient>
-          <linearGradient id="bnShade" x1="72" y1="208" x2="206" y2="86" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#92400E" stop-opacity="0.62" />
-            <stop offset="45%" stop-color="#B45309" stop-opacity="0.34" />
-            <stop offset="100%" stop-color="#713F12" stop-opacity="0.32" />
-          </linearGradient>
-          <linearGradient id="bnShine" x1="70" y1="184" x2="176" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.14" />
-            <stop offset="46%" stop-color="#FEF9C3" stop-opacity="0.78" />
-            <stop offset="80%" stop-color="#FFFFFF" stop-opacity="0.94" />
-            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2" />
-          </linearGradient>
-          <linearGradient id="bnStem" x1="172" y1="54" x2="198" y2="22" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#84CC16" />
-            <stop offset="30%" stop-color="#78350F" />
-            <stop offset="100%" stop-color="#3B1D08" />
-          </linearGradient>
-          <radialGradient id="bnTip" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#5C2D0C" />
-            <stop offset="100%" stop-color="#271204" />
-          </radialGradient>
-        </defs>
-        <path d="M167 48 C170 39 175 28 182 21 C186 18 192 18 196 22 C199 25 198 30 195 33 C189 39 186 45 183 52 Z"
-              fill="url(#bnStem)" stroke="#3B1D08" stroke-width="2" stroke-linejoin="round" />
-        <ellipse cx="190" cy="24" rx="6.5" ry="4" transform="rotate(36 190 24)" fill="#9A5B25" stroke="#3B1D08" stroke-width="1.2" />
-        <path d="M180 48 C196 62 206 90 198 126 C188 172 146 208 78 214 C54 216 32 210 29 199 C26 188 38 178 54 175 C106 165 144 134 158 88 C164 68 164 52 170 46 C173 43 177 45 180 48 Z"
-              fill="url(#bnBody)" stroke="#78350F" stroke-width="2.4" stroke-linejoin="round" />
-        <path d="M188 64 C200 81 204 104 196 132 C185 174 144 206 79 213 C58 215 41 212 34 206 C48 207 69 204 92 197 C146 181 182 144 189 96 C191 84 190 73 188 64 Z"
-              fill="url(#bnShade)" />
-        <path d="M174 52 C181 80 174 126 142 162 C114 193 74 203 38 201"
-              stroke="#B45309" stroke-opacity="0.42" stroke-width="3.2" stroke-linecap="round" />
-        <path d="M170 59 C174 84 166 120 137 154 C113 181 82 193 58 195 C85 187 112 172 134 145 C156 118 167 86 170 59 Z"
-              fill="url(#bnShine)" />
-        <ellipse cx="145" cy="148" rx="2.4" ry="1.4" transform="rotate(-38 145 148)" fill="#92400E" opacity="0.38" />
-        <ellipse cx="132" cy="164" rx="1.8" ry="1.1" transform="rotate(-25 132 164)" fill="#78350F" opacity="0.34" />
-        <ellipse cx="96" cy="186" rx="2.1" ry="1.2" transform="rotate(-14 96 186)" fill="#92400E" opacity="0.32" />
-        <path d="M31 196 C25 196 20 199 21 204 C22 208 28 210 34 207 C37 205 36 197 31 196 Z"
-              fill="url(#bnTip)" stroke="#1C0C02" stroke-width="1.2" stroke-linejoin="round" />
-        <path class="sparkle s1" d="M68 72 L72 82 L82 86 L72 90 L68 100 L64 90 L54 86 L64 82 Z" fill="#FEF08A" />
-        <path class="sparkle s2" d="M212 152 L215 159 L222 162 L215 165 L212 172 L209 165 L202 162 L209 159 Z" fill="#BAE6FD" />
-        <circle class="sparkle s3" cx="102" cy="52" r="3.4" fill="#E9D5FF" />
-        <circle class="sparkle s4" cx="216" cy="96" r="3" fill="#FDE047" />
-        <circle class="sparkle s5" cx="144" cy="216" r="3.2" fill="#7DD3FC" />
+        <!-- Technical calibration ring -->
+        <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+        <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <!-- Offset technical shadow silhouette -->
+        <path d="M180 54 C194 76 196 114 176 150 C156 186 116 208 66 204 C54 203 48 197 50 189 C52 181 60 177 72 175 C110 168 139 144 152 104 C157 86 158 68 164 56 C168 49 176 48 180 54 Z"
+              fill="var(--hero-shadow)" transform="translate(8,8)" />
+        <!-- Main flat geometric banana body -->
+        <path d="M180 54 C194 76 196 114 176 150 C156 186 116 208 66 204 C54 203 48 197 50 189 C52 181 60 177 72 175 C110 168 139 144 152 104 C157 86 158 68 164 56 C168 49 176 48 180 54 Z"
+              fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Crisp inner seam line -->
+        <path d="M167 74 C166 108 152 140 124 164 C105 180 82 189 64 191"
+              stroke="var(--hero-stroke)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 0" opacity="0.55" />
+        <!-- Geometric flat facet highlight -->
+        <path d="M164 68 C168 88 162 116 146 140 C134 158 118 172 98 181"
+              stroke="var(--hero-highlight)" stroke-width="5" stroke-linecap="round" opacity="0.45" />
+        <!-- Stem cap -->
+        <path d="M165 55 L176 36 L190 42 L179 59 Z"
+              fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3" stroke-linejoin="round" />
+        <!-- Tip cap -->
+        <rect x="44" y="185" width="12" height="12" rx="2" transform="rotate(-14 50 191)"
+              fill="var(--hero-stroke)" />
+        <!-- Technical dot accent -->
+        <circle cx="88" cy="84" r="5" fill="var(--hero-stroke)" />
+        <circle cx="104" cy="70" r="2.5" fill="var(--hero-accent)" />
+        <circle cx="198" cy="186" r="3.5" fill="var(--hero-accent)" />
       </svg>`,
 
     rooster: `
       <svg class="hero-svg hero-svg-rooster" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="rtComb" x1="115" y1="24" x2="145" y2="86" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FB7185" />
-            <stop offset="48%" stop-color="#EF4444" />
-            <stop offset="100%" stop-color="#991B1B" />
-          </linearGradient>
-          <linearGradient id="rtBody" x1="66" y1="88" x2="188" y2="210" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FEF9C3" />
-            <stop offset="45%" stop-color="#FDE68A" />
-            <stop offset="100%" stop-color="#D97706" />
-          </linearGradient>
-          <linearGradient id="rtTail" x1="34" y1="78" x2="94" y2="178" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#22D3EE" />
-            <stop offset="45%" stop-color="#0284C7" />
-            <stop offset="100%" stop-color="#1E1B4B" />
-          </linearGradient>
-          <linearGradient id="rtWing" x1="94" y1="126" x2="164" y2="190" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#F97316" />
-            <stop offset="55%" stop-color="#EA580C" />
-            <stop offset="100%" stop-color="#9A3412" />
-          </linearGradient>
-          <linearGradient id="rtBeak" x1="176" y1="90" x2="216" y2="112" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FDE047" />
-            <stop offset="100%" stop-color="#D97706" />
-          </linearGradient>
-        </defs>
-        <!-- Legs -->
-        <path d="M126 198 L120 226 M120 226 L108 232 M120 226 L124 235 M120 226 L133 231"
-              stroke="#F59E0B" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M150 198 L156 226 M156 226 L144 232 M156 226 L160 235 M156 226 L170 231"
-              stroke="#F59E0B" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-        <!-- Tail feathers -->
-        <path d="M90 156 C62 146 38 116 42 84 C54 96 72 108 86 126 Z" fill="#14B8A6" stroke="#0F172A" stroke-width="2" />
-        <path d="M88 158 C48 148 26 126 24 98 C44 106 66 118 82 140 Z" fill="url(#rtTail)" stroke="#0F172A" stroke-width="2" />
-        <path d="M86 168 C52 172 30 156 22 132 C42 134 62 140 84 156 Z" fill="#38BDF8" stroke="#0F172A" stroke-width="2" />
-        <!-- Comb -->
-        <path d="M114 78 C108 58 116 42 128 48 C132 30 148 26 154 44 C166 34 178 46 172 64 C168 74 156 80 146 82 Z"
-              fill="url(#rtComb)" stroke="#7F1D1D" stroke-width="2.2" stroke-linejoin="round" />
-        <!-- Body -->
-        <path d="M84 142 C82 112 102 82 138 78 C166 75 186 92 188 122 C192 162 174 202 136 206 C100 210 74 184 84 142 Z"
-              fill="url(#rtBody)" stroke="#78350F" stroke-width="2.4" stroke-linejoin="round" />
-        <!-- Chest shine -->
-        <ellipse cx="146" cy="146" rx="28" ry="42" transform="rotate(-12 146 146)" fill="#FFFBEB" opacity="0.52" />
-        <!-- Neck ruff -->
-        <path d="M118 118 L128 134 L140 120 L150 136 L162 120 L172 134 L182 118"
-              stroke="#EA580C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
-        <!-- Wing -->
-        <path d="M98 134 C118 122 148 130 156 156 C162 174 144 190 122 186 C98 182 86 156 98 134 Z"
-              fill="url(#rtWing)" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round" />
-        <path d="M106 148 C122 152 136 158 148 168 M104 162 C118 166 130 172 140 180"
-              stroke="#FED7AA" stroke-width="2.6" stroke-linecap="round" opacity="0.7" />
-        <!-- Beak -->
-        <path d="M182 96 L218 106 L184 120 Z" fill="url(#rtBeak)" stroke="#78350F" stroke-width="2.2" stroke-linejoin="round" />
-        <!-- Wattle -->
-        <path d="M178 118 C176 132 186 140 192 132 C196 126 192 116 184 116 Z" fill="url(#rtComb)" stroke="#7F1D1D" stroke-width="1.8" />
-        <!-- Eye -->
-        <circle cx="164" cy="96" r="10.5" fill="#FFFFFF" stroke="#451A03" stroke-width="2" />
-        <circle cx="167" cy="96" r="5" fill="#1E1B4B" />
-        <circle cx="169" cy="93.5" r="1.9" fill="#FFFFFF" />
-        <!-- Eyebrow flair -->
-        <path d="M154 83 L172 86" stroke="#78350F" stroke-width="3" stroke-linecap="round" />
-        <!-- Sparkles -->
-        <path class="sparkle s1" d="M210 68 L214 76 L222 80 L214 84 L210 92 L206 84 L198 80 L206 76 Z" fill="#FDE047" />
-        <path class="sparkle s2" d="M62 56 L65 62 L71 65 L65 68 L62 74 L59 68 L53 65 L59 62 Z" fill="#FDA4AF" />
-        <circle class="sparkle s3" cx="206" cy="176" r="3.4" fill="#FB923C" />
-        <circle class="sparkle s4" cx="84" cy="202" r="3" fill="#67E8F9" />
+        <!-- Technical calibration ring -->
+        <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+        <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <!-- Shadow silhouette -->
+        <rect x="74" y="88" width="108" height="114" rx="50" fill="var(--hero-shadow)" transform="translate(8,8)" />
+        <!-- Signal comb (3 bold industrial bars/arcs) -->
+        <path d="M98 86 L98 54 C98 44 114 44 114 54 L114 70 C114 42 134 38 134 56 L134 68 C134 46 154 48 154 66 L154 88 Z"
+              fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Tail geometric fin -->
+        <path d="M168 138 L216 98 L212 132 L228 148 L178 170 Z"
+              fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Main geometric body -->
+        <path d="M84 134 C84 96 106 78 132 78 C158 78 178 96 178 134 L178 164 C178 190 158 206 132 206 C104 206 84 188 84 162 Z"
+              fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Beak triangle -->
+        <path d="M86 112 L52 126 L86 140 Z"
+              fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Wattle pill -->
+        <rect x="76" y="138" width="14" height="24" rx="7"
+              fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3" />
+        <!-- Wing quadrant detail -->
+        <path d="M126 142 C146 142 162 154 162 174 L126 174 Z"
+              fill="var(--hero-surface)" stroke="var(--hero-stroke)" stroke-width="3" stroke-linejoin="round" />
+        <line x1="136" y1="154" x2="152" y2="154" stroke="var(--hero-accent)" stroke-width="3" stroke-linecap="round" />
+        <line x1="136" y1="164" x2="156" y2="164" stroke="var(--hero-accent)" stroke-width="3" stroke-linecap="round" />
+        <!-- Minimal eye -->
+        <circle cx="110" cy="114" r="7" fill="var(--hero-stroke)" />
+        <circle cx="108" cy="112" r="2.2" fill="var(--hero-fill)" />
+        <!-- Feet ticks -->
+        <path d="M114 206 L114 222 M104 222 L124 222 M146 206 L146 222 M136 222 L156 222"
+              stroke="var(--hero-ext-stroke)" stroke-width="3.5" stroke-linecap="round" />
       </svg>`,
 
     cat: `
       <svg class="hero-svg hero-svg-cat" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="ctFur" x1="60" y1="48" x2="200" y2="218" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#F5F3FF" />
-            <stop offset="48%" stop-color="#DDD6FE" />
-            <stop offset="100%" stop-color="#8B5CF6" />
-          </linearGradient>
-          <linearGradient id="ctEar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#F9A8D4" />
-            <stop offset="100%" stop-color="#EC4899" />
-          </linearGradient>
-          <linearGradient id="ctCollar" x1="80" y1="194" x2="180" y2="194" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#38BDF8" />
-            <stop offset="100%" stop-color="#E879F9" />
-          </linearGradient>
-          <radialGradient id="ctBlush" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#F472B6" stop-opacity="0.72" />
-            <stop offset="100%" stop-color="#F472B6" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <!-- Left & right ears -->
-        <path d="M72 114 L58 44 C57 38 64 35 69 39 L116 74 Z" fill="url(#ctFur)" stroke="#4C1D95" stroke-width="2.6" stroke-linejoin="round" />
-        <path d="M78 100 L68 54 L106 80 Z" fill="url(#ctEar)" />
-        <path d="M188 114 L202 44 C203 38 196 35 191 39 L144 74 Z" fill="url(#ctFur)" stroke="#4C1D95" stroke-width="2.6" stroke-linejoin="round" />
-        <path d="M182 100 L192 54 L154 80 Z" fill="url(#ctEar)" />
-        <!-- Fluffy head -->
-        <path d="M130 68 C178 68 212 102 212 142 C212 184 176 208 130 208 C84 208 48 184 48 142 C48 102 82 68 130 68 Z"
-              fill="url(#ctFur)" stroke="#4C1D95" stroke-width="2.6" />
-        <!-- Forehead stripes -->
-        <path d="M116 76 L112 96 M130 72 L130 98 M144 76 L148 96" stroke="#7C3AED" stroke-width="5.5" stroke-linecap="round" opacity="0.45" />
-        <!-- Glossy highlight -->
-        <ellipse cx="104" cy="96" rx="22" ry="10" transform="rotate(-18 104 96)" fill="#FFFFFF" opacity="0.45" />
-        <!-- Collar & bell -->
-        <path d="M84 198 C108 216 152 216 176 198 C172 214 152 222 130 222 C108 222 88 214 84 198 Z"
-              fill="url(#ctCollar)" stroke="#312E81" stroke-width="2" />
-        <circle cx="130" cy="218" r="10" fill="#FDE047" stroke="#92400E" stroke-width="2" />
-        <circle cx="130" cy="219" r="2.6" fill="#78350F" />
-        <!-- Cheeks -->
-        <ellipse cx="82" cy="154" rx="18" ry="11" fill="url(#ctBlush)" />
-        <ellipse cx="178" cy="154" rx="18" ry="11" fill="url(#ctBlush)" />
-        <!-- Eyes -->
-        <ellipse cx="96" cy="134" rx="14" ry="16" fill="#1E1B4B" />
-        <ellipse cx="164" cy="134" rx="14" ry="16" fill="#1E1B4B" />
-        <circle cx="91" cy="127" r="5" fill="#FFFFFF" />
-        <circle cx="101" cy="141" r="2.4" fill="#67E8F9" />
-        <circle cx="159" cy="127" r="5" fill="#FFFFFF" />
-        <circle cx="169" cy="141" r="2.4" fill="#67E8F9" />
-        <!-- Nose & mouth -->
-        <path d="M123 151 C123 147 137 147 137 151 C137 156 130 160 130 160 C130 160 123 156 123 151 Z" fill="#F472B6" stroke="#9D174D" stroke-width="1.2" />
-        <path d="M114 166 Q122 174 130 164 Q138 174 146 166" stroke="#4C1D95" stroke-width="3" stroke-linecap="round" fill="none" />
-        <!-- Whiskers -->
-        <path d="M36 144 L70 148 M34 160 L68 156 M224 144 L190 148 M226 160 L192 156"
-              stroke="#C4B5FD" stroke-width="2.6" stroke-linecap="round" />
-        <!-- Sparkles -->
-        <path class="sparkle s1" d="M50 84 L53 91 L60 94 L53 97 L50 104 L47 97 L40 94 L47 91 Z" fill="#F9A8D4" />
-        <path class="sparkle s2" d="M214 96 L217 103 L224 106 L217 109 L214 116 L211 109 L204 106 L211 103 Z" fill="#7DD3FC" />
-        <circle class="sparkle s3" cx="204" cy="186" r="3.4" fill="#FDE047" />
-        <circle class="sparkle s4" cx="58" cy="192" r="3.2" fill="#E879F9" />
+        <!-- Technical calibration ring -->
+        <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+        <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <!-- Shadow silhouette -->
+        <path d="M62 150 L62 62 L106 94 L154 94 L198 62 L198 150 C198 188 168 210 130 210 C92 210 62 188 62 150 Z"
+              fill="var(--hero-shadow)" transform="translate(8,8)" />
+        <!-- Main flat geometric head -->
+        <path d="M62 150 L62 62 L106 94 L154 94 L198 62 L198 150 C198 188 168 210 130 210 C92 210 62 188 62 150 Z"
+              fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Inner ears (signal accent) -->
+        <polygon points="74,84 74,116 102,102" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+        <polygon points="186,84 186,116 158,102" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- Forehead signal LED stripe -->
+        <rect x="122" y="106" width="16" height="6" rx="3" fill="var(--hero-accent)" />
+        <!-- Geometric eyes -->
+        <rect x="88" y="128" width="22" height="14" rx="7" fill="var(--hero-stroke)" />
+        <rect x="150" y="128" width="22" height="14" rx="7" fill="var(--hero-stroke)" />
+        <circle cx="96" cy="133" r="3" fill="var(--hero-accent)" />
+        <circle cx="158" cy="133" r="3" fill="var(--hero-accent)" />
+        <!-- Nose triangle -->
+        <polygon points="122,152 138,152 130,163" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- Mouth line -->
+        <path d="M114 173 L130 173 L130 163 M130 173 L146 173" stroke="var(--hero-stroke)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Crisp hardware whiskers -->
+        <line x1="36" y1="146" x2="72" y2="152" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+        <line x1="38" y1="166" x2="72" y2="164" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+        <line x1="224" y1="146" x2="188" y2="152" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+        <line x1="222" y1="166" x2="188" y2="164" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
       </svg>`,
 
     peach: `
       <svg class="hero-svg hero-svg-peach" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="pcBody" cx="38%" cy="32%" r="68%">
-            <stop offset="0%" stop-color="#FEF08A" />
-            <stop offset="30%" stop-color="#FDBA74" />
-            <stop offset="68%" stop-color="#FB7185" />
-            <stop offset="100%" stop-color="#BE123C" />
-          </radialGradient>
-          <radialGradient id="pcRight" cx="52%" cy="38%" r="66%">
-            <stop offset="0%" stop-color="#FED7AA" />
-            <stop offset="40%" stop-color="#FB923C" />
-            <stop offset="82%" stop-color="#F43F5E" />
-            <stop offset="100%" stop-color="#9F1239" />
-          </radialGradient>
-          <linearGradient id="pcLeaf" x1="128" y1="36" x2="196" y2="74" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#86EFAC" />
-            <stop offset="55%" stop-color="#22C55E" />
-            <stop offset="100%" stop-color="#15803D" />
-          </linearGradient>
-          <linearGradient id="pcShine" x1="66" y1="90" x2="120" y2="152" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
-            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-          </linearGradient>
-        </defs>
+        <!-- Technical calibration ring -->
+        <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+        <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+        <!-- Shadow silhouette -->
+        <path d="M130 92 C108 76 58 84 58 142 C58 188 94 214 130 218 C166 214 202 188 202 142 C202 84 152 76 130 92 Z"
+              fill="var(--hero-shadow)" transform="translate(8,8)" />
         <!-- Stem -->
-        <path d="M128 74 C126 52 132 34 142 24" stroke="#78350F" stroke-width="7.5" stroke-linecap="round" />
-        <!-- Leaves -->
-        <path d="M132 58 C156 26 196 32 204 58 C180 76 148 76 132 58 Z"
-              fill="url(#pcLeaf)" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" />
-        <path d="M140 56 C160 48 178 48 194 54" stroke="#DCFCE7" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-        <path d="M126 60 C104 38 74 42 66 64 C84 78 108 78 126 60 Z"
-              fill="url(#pcLeaf)" stroke="#14532D" stroke-width="2" stroke-linejoin="round" />
-        <!-- Main plump double-lobe peach -->
-        <path d="M130 82 C104 58 46 72 44 132 C42 184 94 218 130 226 C166 218 218 184 216 132 C214 72 156 58 130 82 Z"
-              fill="url(#pcBody)" stroke="#881337" stroke-width="2.4" stroke-linejoin="round" />
-        <!-- Right lobe depth -->
-        <path d="M130 82 C156 58 214 72 216 132 C218 184 166 218 130 226 C140 184 142 128 130 82 Z"
-              fill="url(#pcRight)" opacity="0.62" />
-        <!-- Soft cleft crease -->
-        <path d="M130 82 C118 112 120 156 130 222" stroke="#9F1239" stroke-opacity="0.46" stroke-width="3.6" stroke-linecap="round" />
-        <!-- Glossy dew highlight -->
-        <ellipse cx="86" cy="118" rx="18" ry="30" transform="rotate(24 86 118)" fill="url(#pcShine)" />
-        <circle cx="104" cy="94" r="5" fill="#FFFFFF" opacity="0.75" />
-        <!-- Soft velvet blush dots -->
-        <circle cx="164" cy="144" r="2.2" fill="#FFF1F2" opacity="0.45" />
-        <circle cx="176" cy="160" r="1.8" fill="#FFF1F2" opacity="0.38" />
-        <circle cx="80" cy="168" r="2" fill="#FEF08A" opacity="0.38" />
-        <!-- Dew drop -->
-        <path d="M188 124 C194 134 196 142 189 146 C182 146 180 136 188 124 Z" fill="#BAE6FD" opacity="0.88" />
-        <circle cx="187" cy="136" r="1.6" fill="#FFFFFF" />
-        <!-- Sparkles -->
-        <path class="sparkle s1" d="M56 102 L59 109 L66 112 L59 115 L56 122 L53 115 L46 112 L53 109 Z" fill="#FEF08A" />
-        <path class="sparkle s2" d="M210 88 L213 95 L220 98 L213 101 L210 108 L207 101 L200 98 L207 95 Z" fill="#FECDD3" />
-        <circle class="sparkle s3" cx="62" cy="196" r="3.4" fill="#FDBA74" />
-        <circle class="sparkle s4" cx="198" cy="198" r="3" fill="#7DD3FC" />
+        <path d="M130 90 L130 56" stroke="var(--hero-ext-stroke)" stroke-width="4" stroke-linecap="round" />
+        <!-- Crisp geometric leaf -->
+        <path d="M132 68 C134 42 162 34 186 44 C178 68 156 78 132 68 Z"
+              fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <line x1="140" y1="63" x2="168" y2="51" stroke="var(--hero-stroke)" stroke-width="2" stroke-linecap="round" />
+        <!-- Flat peach body -->
+        <path d="M130 92 C108 76 58 84 58 142 C58 188 94 214 130 218 C166 214 202 188 202 142 C202 84 152 76 130 92 Z"
+              fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Center cleft line -->
+        <path d="M130 92 C116 126 118 168 130 216"
+              stroke="var(--hero-stroke)" stroke-width="3" stroke-linecap="round" />
+        <!-- Flat matte highlight arc -->
+        <path d="M84 118 C76 136 76 158 86 176"
+              stroke="var(--hero-highlight)" stroke-width="5" stroke-linecap="round" opacity="0.5" />
+        <!-- Minimal dot markers -->
+        <circle cx="164" cy="128" r="3" fill="var(--hero-stroke)" />
+        <circle cx="174" cy="142" r="2" fill="var(--hero-stroke)" />
+        <circle cx="158" cy="146" r="2" fill="var(--hero-stroke)" />
       </svg>`,
   };
 
@@ -271,10 +164,8 @@
       perkType: 'globalBonus',
       perkValue: 0.10,
       theme: {
-        bg1: '#fff7d6', bg2: '#ffe794', bg3: '#d8f3ff',
-        accentA: '#7c3aed', accentB: '#0284c7', accentC: '#f59e0b',
-        halo: 'rgba(250,204,21,0.52)', halo2: 'rgba(56,189,248,0.28)',
-        countGrad: 'linear-gradient(180deg, #2e1065 0%, #6d28d9 62%, #0369a1 100%)',
+        accent: '#F5C400', accentLight: '#9A6B00',
+        code: 'FIG.01',
       },
       sfx: { base: 290, type: 'triangle', slide: 1.45 },
       news: [
@@ -306,10 +197,8 @@
       perkType: 'critBonus',
       perkValue: 0.05,
       theme: {
-        bg1: '#fff0e6', bg2: '#ffd4bc', bg3: '#ffebb0',
-        accentA: '#e11d48', accentB: '#ea580c', accentC: '#f59e0b',
-        halo: 'rgba(251,113,133,0.44)', halo2: 'rgba(251,146,60,0.34)',
-        countGrad: 'linear-gradient(180deg, #4c0519 0%, #be123c 60%, #c2410c 100%)',
+        accent: '#FF4D29', accentLight: '#C72E10',
+        code: 'FIG.02',
       },
       sfx: { base: 420, type: 'sawtooth', slide: 1.65 },
       news: [
@@ -341,10 +230,8 @@
       perkType: 'milkBonus',
       perkValue: 0.15,
       theme: {
-        bg1: '#f4eeff', bg2: '#e2d2ff', bg3: '#d8f6ff',
-        accentA: '#9333ea', accentB: '#db2777', accentC: '#0891b2',
-        halo: 'rgba(192,132,252,0.46)', halo2: 'rgba(244,114,182,0.28)',
-        countGrad: 'linear-gradient(180deg, #3b0764 0%, #7e22ce 55%, #be185d 100%)',
+        accent: '#22C7B8', accentLight: '#0E7A70',
+        code: 'FIG.03',
       },
       sfx: { base: 360, type: 'sine', slide: 1.28 },
       news: [
@@ -376,10 +263,8 @@
       perkType: 'goldBonus',
       perkValue: 0.18,
       theme: {
-        bg1: '#fff1f3', bg2: '#ffd5dd', bg3: '#ffedc2',
-        accentA: '#db2777', accentB: '#ea580c', accentC: '#16a34a',
-        halo: 'rgba(251,113,133,0.42)', halo2: 'rgba(253,186,116,0.34)',
-        countGrad: 'linear-gradient(180deg, #500724 0%, #be185d 56%, #c2410c 100%)',
+        accent: '#FF6B8A', accentLight: '#B8284C',
+        code: 'FIG.04',
       },
       sfx: { base: 310, type: 'sine', slide: 1.55 },
       news: [
@@ -621,14 +506,76 @@
 
   // Milk colors change visually as you unlock more achievements (like Cookie Clicker!)
   const MILK_TIERS = [
-    { min: 0,  c1: 'rgba(255,253,245,0.84)', c2: 'rgba(254,240,138,0.52)', name: 'Сливочное' },
-    { min: 8,  c1: 'rgba(186,230,253,0.72)', c2: 'rgba(196,181,253,0.52)', name: 'Небесное' },
-    { min: 16, c1: 'rgba(251,207,232,0.72)', c2: 'rgba(244,114,182,0.40)', name: 'Ягодное' },
-    { min: 26, c1: 'rgba(254,215,170,0.76)', c2: 'rgba(251,191,36,0.44)',  name: 'Карамельное' },
-    { min: 38, c1: 'rgba(167,243,208,0.72)', c2: 'rgba(125,211,252,0.50)', name: 'Праздничное' },
+    { min: 0,  c1: '#8A8A82', c2: '#5A5A54', name: 'Базовый' },
+    { min: 8,  c1: '#22C7B8', c2: '#0E7A70', name: 'Циан' },
+    { min: 16, c1: '#F5C400', c2: '#A88200', name: 'Сигнал' },
+    { min: 26, c1: '#FF6B8A', c2: '#B8284C', name: 'Коралл' },
+    { min: 38, c1: '#FF4D29', c2: '#C72E10', name: 'Максимум' },
   ];
 
+
+  // ===================== MONOCHROME 1.5PX GEOMETRIC SVG ICONS =====================
+  const UI_ICONS = {
+    diamond: '<svg viewBox="0 0 24 24"><polygon points="12 3 21 12 12 21 3 12"/></svg>',
+    volumeOn: '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+    volumeOff: '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+    vibrate: '<svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="1.5"/><path d="M3 8v8M21 8v8"/></svg>',
+    grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>',
+    award: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>',
+    orbit: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17" r="2"/></svg>',
+    spark: '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 1 4"/><polyline points="20 5 20 11 14 11"/></svg>',
+    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    upload: '<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>',
+    download: '<svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>',
+    save: '<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5Z"/><rect x="8" y="4" width="6" height="5"/><rect x="8" y="13" width="8" height="7"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+    target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>',
+    flame: '<svg viewBox="0 0 24 24"><path d="M12 3c2.5 3.5 5 6.3 5 10a5 5 0 0 1-10 0c0-2.1 1-4.1 2.5-5.6.2 1.8 1.2 2.9 2.5 2.9-0.5-2.2 0-4.9 0-7.3Z"/></svg>',
+    tag: '<svg viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+    radio: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.7" fill="currentColor"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.8 12 3"/></svg>',
+    layers: '<svg viewBox="0 0 24 24"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17 12 22 21 17"/></svg>',
+    // Building geometric icons (01..18)
+    b_cursor: '<svg viewBox="0 0 24 24"><path d="M5 4l13 7-6 2-2 6L5 4Z"/></svg>',
+    b_monkey: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="10" cy="11" r="0.8" fill="currentColor"/><circle cx="14" cy="11" r="0.8" fill="currentColor"/></svg>',
+    b_farm: '<svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 19v-7M12 19V7M17 19v-5"/><path d="M12 7c-2.5 0-4-1.5-4-3 2.5 0 4 1.5 4 3ZM12 7c2.5 0 4-1.5 4-3-2.5 0-4 1.5-4 3Z"/></svg>',
+    b_mine: '<svg viewBox="0 0 24 24"><polygon points="6 10 12 4 18 10 12 20 6 10"/><line x1="6" y1="10" x2="18" y2="10"/></svg>',
+    b_factory: '<svg viewBox="0 0 24 24"><path d="M3 20V11l6 3V11l6 3V5h6v15H3Z"/><line x1="7" y1="17" x2="9" y2="17"/><line x1="12" y1="17" x2="14" y2="17"/></svg>',
+    b_bank: '<svg viewBox="0 0 24 24"><polygon points="3 9 12 4 21 9 3 9"/><line x1="6" y1="12" x2="6" y2="17"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="18" y1="12" x2="18" y2="17"/><line x1="3" y1="20" x2="21" y2="20"/></svg>',
+    b_temple: '<svg viewBox="0 0 24 24"><path d="M4 7h16M6 11h12M8 11v9M16 11v9M12 4v3"/><path d="M4 20h16"/></svg>',
+    b_wizard: '<svg viewBox="0 0 24 24"><polygon points="12 3 18 20 6 20 12 3"/><circle cx="12" cy="14" r="2"/></svg>',
+    b_ship: '<svg viewBox="0 0 24 24"><path d="M12 3c3 3 5 7 5 11H7c0-4 2-8 5-11Z"/><path d="M7 14l-3 4h3M17 14l3 4h-3M10 18v3M14 18v3"/></svg>',
+    b_prism: '<svg viewBox="0 0 24 24"><polygon points="12 3 21 19 3 19 12 3"/><line x1="12" y1="3" x2="12" y2="19"/></svg>',
+    b_portal: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+    b_timemach: '<svg viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M7 4c0 5 5 5 5 8s-5 3-5 8M17 4c0 5-5 5-5 8s5 3 5 8"/></svg>',
+    b_condenser: '<svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>',
+    b_prismcore: '<svg viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>',
+    b_chance: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>',
+    b_fractal: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8" transform="rotate(45 12 12)"/></svg>',
+    b_idleverse: '<svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>',
+    b_cortex: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="5" cy="18" r="1.8"/><circle cx="19" cy="18" r="1.8"/><path d="M6.5 7.2 10 10M17.5 7.2 14 10M6.5 16.8 10 14M17.5 16.8 14 14"/></svg>',
+    // Small monochrome hero glyphs for switcher & badges
+    h_banana: '<svg viewBox="0 0 24 24"><path d="M16.5 5c1.5 2.5 1.5 6.8-.5 10.2-2.2 3.6-6.2 5.4-10.5 4.8-.8-.1-1-.8-.4-1.3 3.2-1.2 5.8-3.4 7.4-6.8 1.2-2.4 1.6-4.8 2-6.7.2-.7 1.4-.9 2-.2Z"/></svg>',
+    h_rooster: '<svg viewBox="0 0 24 24"><path d="M9 8V5.5a1.5 1.5 0 0 1 3 0V6a1.5 1.5 0 0 1 3 0v2"/><path d="M8 10h8v6a4 4 0 0 1-8 0v-6Z"/><path d="M8 11 4.5 12.5 8 14M16 14l4-3-1 5-3 1"/></svg>',
+    h_cat: '<svg viewBox="0 0 24 24"><path d="M5 14V6l4 3h6l4-3v8a6 6 0 0 1-14 0Z"/><circle cx="9.5" cy="13.5" r="0.9" fill="currentColor"/><circle cx="14.5" cy="13.5" r="0.9" fill="currentColor"/></svg>',
+    h_peach: '<svg viewBox="0 0 24 24"><path d="M12 8C9.8 6.5 5 7.2 5 13c0 4.6 3.6 7.4 7 8 3.4-.6 7-3.4 7-8 0-5.8-4.8-6.5-7-5Z"/><path d="M12 8V4.5M12.5 6c1.5-2 3.8-2.2 5.5-1.2-.8 2-3 2.7-5.5 1.2Z"/></svg>',
+  };
+
   window.CLICKER_DATA = {
+    UI_ICONS,
+
     HERO_SVGS,
     HEROES,
     BUILDINGS,

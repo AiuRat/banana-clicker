@@ -134,6 +134,9 @@ def main() -> None:
             src = landing / name
             if src.is_file():
                 shutil.copy2(src, out / name)
+        fonts_dir = landing / "fonts"
+        if fonts_dir.is_dir():
+            shutil.copytree(fonts_dir, out / "fonts", dirs_exist_ok=True)
 
     print(f"OTA release prepared and ECDSA signature verified in {out}")
     print(f"  webVersion: {args.web_version}")

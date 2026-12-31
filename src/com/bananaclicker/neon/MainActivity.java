@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
     private static final int MAX_WEB_FILE_BYTES = 1_048_576; // 1 MB per asset file
     private static final int MAX_APK_BYTES = 15_728_640; // 15 MB
     private static final long OTA_HEALTH_TIMEOUT_MS = 6_000L;
-    private static final String BUNDLED_WEB_VERSION = "2.1.1";
+    private static final String BUNDLED_WEB_VERSION = "2.2.0";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();
@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
             otaAllowedPrefix = Uri.fromFile(activeDir).toString() + "/";
 
             root = new FrameLayout(this);
-            root.setBackgroundColor(Color.parseColor("#16122C"));
+            root.setBackgroundColor(Color.parseColor("#0E0E0E"));
             setContentView(root);
 
             // Edge-to-edge AFTER setContentView so DecorView is ready (fixes CMF Phone 1 / Nothing OS)
@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private WebView createWebView() {
         WebView wv = new WebView(this);
-        wv.setBackgroundColor(Color.parseColor("#16122C"));
+        wv.setBackgroundColor(Color.parseColor("#0E0E0E"));
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         wv.setVerticalScrollBarEnabled(false);
         wv.setHorizontalScrollBarEnabled(false);
@@ -632,7 +632,7 @@ public class MainActivity extends Activity {
     private void showFallbackError(Throwable t) {
         try {
             ScrollView sv = new ScrollView(this);
-            sv.setBackgroundColor(Color.parseColor("#16122C"));
+            sv.setBackgroundColor(Color.parseColor("#0E0E0E"));
             TextView tv = new TextView(this);
             tv.setTextColor(Color.parseColor("#F8F6FF"));
             tv.setTextSize(13f);
@@ -902,7 +902,7 @@ public class MainActivity extends Activity {
                 try {
                     Window window = getWindow();
                     if (window == null) return;
-                    int bg = Color.parseColor(light ? "#FFF7D6" : "#16122C");
+                    int bg = Color.parseColor(light ? "#F0EEE9" : "#0E0E0E");
                     if (webView != null) webView.setBackgroundColor(bg);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         WindowInsetsController controller = window.getInsetsController();

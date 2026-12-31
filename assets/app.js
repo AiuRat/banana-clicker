@@ -3,12 +3,76 @@
 
   const D = window.CLICKER_DATA;
   const {
-    HERO_SVGS, HEROES, BUILDINGS, UPGRADES,
+    UI_ICONS, HERO_SVGS, HEROES, BUILDINGS, UPGRADES,
     HEAVENLY_UPGRADES, SEASONS, ACHIEVEMENTS, MILK_TIERS,
   } = D;
 
   const SAVE_KEY = 'neon_banana_clicker_save_v1';
-  const WEB_VERSION = '2.1.1';
+  const WEB_VERSION = '2.2.0';
+
+  function ic(name) {
+    return (UI_ICONS && UI_ICONS[name]) || (UI_ICONS && UI_ICONS.spark) || '';
+  }
+
+  function getHeroGlyphSvg(hero) {
+    return ic('h_' + (hero ? hero.id : 'banana'));
+  }
+
+  function getBuildingSvg(b) {
+    return ic('b_' + (b ? b.id : 'cursor'));
+  }
+
+  function getUpgradeSvg(u) {
+    if (!u) return ic('bolt');
+    if (u.buildingId) return ic('b_' + u.buildingId);
+    if (u.cat === 'click') return ic('target');
+    if (u.cat === 'kitten') return ic('layers');
+    if (u.cat === 'synergy') return ic('orbit');
+    if (u.cat === 'event') return ic('spark');
+    return ic('bolt');
+  }
+
+  function getAchievementSvg(a) {
+    if (!a) return ic('award');
+    if (a.id.startsWith('a_click_')) return ic('target');
+    if (a.id.startsWith('a_earn_')) return ic('diamond');
+    if (a.id.startsWith('a_cps_')) return ic('bolt');
+    if (a.id.startsWith('a_cursor_')) return ic('b_cursor');
+    if (a.id.startsWith('a_monkey_')) return ic('b_monkey');
+    if (a.id.startsWith('a_farm_')) return ic('b_farm');
+    if (a.id.startsWith('a_mine_')) return ic('b_mine');
+    if (a.id.startsWith('a_factory_')) return ic('b_factory');
+    if (a.id.startsWith('a_bank_')) return ic('b_bank');
+    if (a.id.startsWith('a_temple_')) return ic('b_temple');
+    if (a.id.startsWith('a_wizard_')) return ic('b_wizard');
+    if (a.id.startsWith('a_ship_')) return ic('b_ship');
+    if (a.id.startsWith('a_portal_')) return ic('b_portal');
+    if (a.id.startsWith('a_timemach_')) return ic('b_timemach');
+    if (a.id.startsWith('a_cortex_')) return ic('b_cortex');
+    if (a.id.startsWith('a_bld_')) return ic('grid');
+    if (a.id.startsWith('a_upg_')) return ic('sliders');
+    if (a.id.startsWith('a_gold_') || a.id.startsWith('a_fly_')) return ic('star');
+    if (a.id.startsWith('a_crit_')) return ic('flame');
+    if (a.id.startsWith('a_combo')) return ic('radio');
+    if (a.id === 'a_spell_3') return ic('spark');
+    if (a.id === 'a_lump_1') return ic('diamond');
+    if (a.id === 'a_prestige') return ic('orbit');
+    return ic('award');
+  }
+
+  function getHeavenlySvg(hu) {
+    const map = {
+      hv_legacy: 'orbit',
+      hv_luck: 'star',
+      hv_combo: 'bolt',
+      hv_discount: 'tag',
+      hv_milk: 'layers',
+      hv_lump: 'diamond',
+      hv_click: 'target',
+      hv_surge: 'award',
+    };
+    return ic(map[hu && hu.id] || 'orbit');
+  }
   const UI_THEME_KEY = 'capc_theme_v1';
   let uiTheme = 'dark';
   try {
@@ -703,6 +767,9 @@
     modalContent: $('modalContent'),
     modalActions: $('modalActions'),
     starsCanvas: $('starsCanvas'),
+    padCodeLabel: $('padCodeLabel'),
+    padStateLabel: $('padStateLabel'),
+    milkMeterFill: $('milkMeterFill'),
   };
 
   // ===================== HERO THEME APPLY =====================
@@ -711,12 +778,14 @@
     el.body.dataset.hero = hero.id;
     applyUiTheme(uiTheme);
 
-    el.heroSwitchIcon.textContent = hero.icon;
+    el.heroSwitchIcon.innerHTML = getHeroGlyphSvg(hero);
     el.heroSwitchName.textContent = hero.name;
     el.heroSwitchPerk.textContent = hero.perkTitle.replace('ко всему доходу', 'доход').replace('сильнее бонус молока ачивок', 'молоко').replace('чаще золотые и редкие события', 'события').replace('шанс крита и +20% сила крита', 'крит');
-    el.heroUnitLabel.textContent = hero.unit;
+    el.heroUnitLabel.textContent = hero.unit.toUpperCase();
     el.heroSvgHost.innerHTML = HERO_SVGS[hero.id] || HERO_SVGS.banana;
     el.bananaBtn.setAttribute('aria-label', `Кликнуть: ${hero.name}`);
+    if (el.padCodeLabel) el.padCodeLabel.textContent = (hero.theme && hero.theme.code) || 'FIG.01';
+    if (typeof drawStarsFrame === 'function') drawStarsFrame(0);
   }
 
   function selectHero(id) {
@@ -745,7 +814,7 @@
     const cards = HEROES.map(h => `
       <button type="button" class="hero-option ${h.id === state.heroId ? 'active' : ''}" data-pick-hero="${h.id}">
         <div class="hero-option-svg">${HERO_SVGS[h.id]}</div>
-        <div class="hero-option-name">${h.icon} ${h.name}</div>
+        <div class="hero-option-name">${escapeHtml(h.name)}</div>
         <div class="hero-option-perk">${escapeHtml(h.perkTitle)}</div>
       </button>
     `).join('');
@@ -762,53 +831,46 @@
     });
   }
 
-  // ===================== CONFETTI SPARKLE CANVAS =====================
+  // ===================== SUBTLE TECHNICAL DOT-GRID CANVAS =====================
   function initStars() {
     const canvas = el.starsCanvas;
     const ctx = canvas.getContext('2d');
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PALETTE = [
-      '245,158,11',  // mango gold
-      '236,72,153',  // candy pink
-      '14,165,233',  // sky pop
-      '124,58,237',  // grape pop
-      '22,163,74',   // mint green
-    ];
-    let dots = [];
+    let marks = [];
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dots = Array.from({ length: 28 }, () => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: Math.random() * 4 + 2,
-        a: Math.random() * 0.24 + 0.14,
-        sp: Math.random() * 0.002 + 0.0008,
-        rgb: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-        shape: Math.random() > 0.45 ? 'dot' : 'diamond',
-      }));
+      marks = [];
+      const step = 32;
+      for (let y = step; y < window.innerHeight; y += step) {
+        for (let x = step; x < window.innerWidth; x += step) {
+          if (((x + y) / step) % 3 === 0) {
+            marks.push({ x, y, cross: (x / step + y / step) % 6 === 0 });
+          }
+        }
+      }
       paint(0);
     }
 
-    function paint(t) {
+    function paint() {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (const s of dots) {
-        const pulse = prefersReduced ? 1 : (0.72 + 0.28 * Math.sin(t * s.sp + s.x));
-        const alpha = s.a * pulse;
-        ctx.fillStyle = `rgba(${s.rgb},${alpha.toFixed(2)})`;
-        if (s.shape === 'diamond') {
-          ctx.save();
-          ctx.translate(s.x, s.y);
-          ctx.rotate(Math.PI / 4);
-          ctx.fillRect(-s.r * 0.72, -s.r * 0.72, s.r * 1.44, s.r * 1.44);
-          ctx.restore();
-        } else {
+      const isLight = uiTheme === 'light';
+      ctx.fillStyle = isLight ? 'rgba(18,18,16,0.11)' : 'rgba(242,242,238,0.07)';
+      ctx.strokeStyle = isLight ? 'rgba(18,18,16,0.10)' : 'rgba(242,242,238,0.07)';
+      ctx.lineWidth = 1;
+      for (const m of marks) {
+        if (m.cross) {
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(m.x - 2.5, m.y);
+          ctx.lineTo(m.x + 2.5, m.y);
+          ctx.moveTo(m.x, m.y - 2.5);
+          ctx.lineTo(m.x, m.y + 2.5);
+          ctx.stroke();
+        } else {
+          ctx.fillRect(m.x - 0.75, m.y - 0.75, 1.5, 1.5);
         }
       }
     }
@@ -860,49 +922,65 @@
     setTimeout(() => div.remove(), 540);
   }
 
-  function spawnParticles(x, y, count, emoji) {
-    const hero = getHero();
-    const em = emoji || hero.particle;
+  function spawnParticles(x, y, count) {
     for (let i = 0; i < count; i++) {
       if (particleCount > MAX_PARTICLES) break;
       particleCount++;
       const p = document.createElement('div');
-      p.className = 'mini-particle';
-      p.textContent = i % 3 === 0 ? '✨' : em;
+      p.className = 'mini-particle' + (i % 2 === 1 ? ' alt' : '');
       const angle = Math.random() * Math.PI * 2;
-      const dist = 46 + Math.random() * 68;
+      const dist = 42 + Math.random() * 68;
       p.style.left = x + 'px';
       p.style.top = y + 'px';
       p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-      p.style.setProperty('--dy', `${Math.sin(angle) * dist - 22}px`);
-      p.style.setProperty('--rot', `${Math.round(Math.random() * 240 - 120)}deg`);
+      p.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+      p.style.setProperty('--rot', `${Math.round(Math.random() * 180 - 90)}deg`);
       el.fxLayer.appendChild(p);
       setTimeout(() => {
         p.remove();
         particleCount = Math.max(0, particleCount - 1);
-      }, 840);
+      }, 680);
     }
   }
 
   function updateCursorRing() {
-    const count = Math.min(20, state.buildings.cursor || 0);
+    const count = Math.min(24, state.buildings.cursor || 0);
     if (el.cursorRing.childElementCount === count) return;
     el.cursorRing.innerHTML = '';
-    const radius = Math.min(window.innerWidth * 0.36, 148);
+    const radius = Math.min(window.innerWidth * 0.34, 140);
     for (let i = 0; i < count; i++) {
       const span = document.createElement('span');
       span.className = 'orbit-cursor';
-      span.textContent = '✨';
       const angle = (i / count) * 360;
       span.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`;
       el.cursorRing.appendChild(span);
     }
   }
 
-  function showToast(text, icon = '✨', gold = false) {
+  function resolveToastSvg(icon) {
+    if (!icon || typeof icon !== 'string') return ic('spark');
+    if (icon.startsWith('<svg')) return icon;
+    if (UI_ICONS && UI_ICONS[icon]) return UI_ICONS[icon];
+    if (icon.includes('💠')) return ic('diamond');
+    if (icon.includes('⚡') || icon.includes('🔥')) return ic('bolt');
+    if (icon.includes('🔄')) return ic('refresh');
+    if (icon.includes('🌙')) return ic('moon');
+    if (icon.includes('☀')) return ic('sun');
+    if (icon.includes('💾') || icon.includes('📋')) return ic('save');
+    if (icon.includes('✅')) return ic('check');
+    if (icon.includes('❌')) return ic('close');
+    if (icon.includes('🌌')) return ic('orbit');
+    if (icon.includes('⏳')) return ic('clock');
+    if (icon.includes('🏷')) return ic('tag');
+    if (icon.includes('ℹ')) return ic('info');
+    return ic('spark');
+  }
+
+  function showToast(text, icon = 'spark', gold = false) {
     const t = document.createElement('div');
     t.className = 'toast' + (gold ? ' gold' : '');
-    t.innerHTML = `<span>${escapeHtml(icon)}</span><span>${escapeHtml(text)}</span>`;
+    const cleanText = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+    t.innerHTML = `<span class="toast-ic">${resolveToastSvg(icon)}</span><span>${escapeHtml(cleanText)}</span>`;
     el.toastStack.appendChild(t);
     setTimeout(() => {
       t.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
@@ -996,8 +1074,8 @@
     el.goldenBanana.classList.toggle('rare', goldenIsRare);
 
     const hero = getHero();
-    el.goldenEmoji.textContent = goldenIsChain ? '☄️' : goldenIsRare ? '🌈' : hero.icon;
-    el.goldenBadge.textContent = goldenIsChain ? String(chainStep + 1) : goldenIsRare ? '!' : '★';
+    el.goldenEmoji.innerHTML = goldenIsChain ? ic('bolt') : goldenIsRare ? ic('star') : ic('spark');
+    el.goldenBadge.textContent = goldenIsChain ? String(chainStep + 1) : goldenIsRare ? '!' : '+';
     el.goldenBanana.classList.remove('hidden');
 
     clearTimeout(goldenTimeout);
@@ -1142,7 +1220,7 @@
     flyingX = -62;
     flyingY = 70 + Math.random() * Math.max(80, rect.height - 210);
     flyingPhase = Math.random() * Math.PI * 2;
-    el.flyingEmoji.textContent = getSeason().flyIcon;
+    el.flyingEmoji.innerHTML = ic('target');
     el.flyingEvent.style.top = '0px';
     el.flyingEvent.style.left = '0px';
     el.flyingEvent.classList.remove('hidden');
@@ -1177,8 +1255,7 @@
 
     const seasonBtns = SEASONS.map(s => `
       <button type="button" class="season-btn ${s.id === state.season ? 'active' : ''}" data-season="${s.id}">
-        <span>${s.icon}</span>
-        <span>${s.name}</span>
+        <span>${escapeHtml(s.name)}</span>
       </button>
     `).join('');
 
@@ -1191,38 +1268,38 @@
 
       <button type="button" class="spell-card" data-spell="fate" ${mana < 35 || goldenActive ? 'disabled' : ''}>
         <div>
-          <div class="spell-title">✨ Призыв удачи</div>
-          <div class="spell-desc">Мгновенно создаёт золотое событие на арене</div>
+          <div class="spell-name">Призыв удачи</div>
+          <div class="spell-desc">Мгновенно создаёт бонусное событие на арене</div>
         </div>
-        <span class="spell-cost">35 маны</span>
+        <span class="spell-cost">35 МАНЫ</span>
       </button>
 
       <button type="button" class="spell-card" data-spell="rain" ${mana < 20 ? 'disabled' : ''}>
         <div>
-          <div class="spell-title">💎 Ливень искр</div>
+          <div class="spell-name">Ливень искр</div>
           <div class="spell-desc">Сразу даёт +35 сек дохода (работает с ×7!)</div>
         </div>
-        <span class="spell-cost">20 маны</span>
+        <span class="spell-cost">20 МАНЫ</span>
       </button>
 
       <button type="button" class="spell-card" data-spell="chrono" ${mana < 55 ? 'disabled' : ''}>
         <div>
-          <div class="spell-title">⏳ Всплеск времени</div>
+          <div class="spell-name">Всплеск времени</div>
           <div class="spell-desc">+20% к созреванию кристалла и скидка -20% на 15с</div>
         </div>
-        <span class="spell-cost">55 маны</span>
+        <span class="spell-cost">55 МАНЫ</span>
       </button>
 
       <div class="section-label">Сезон (летающий бонус)</div>
       <div class="season-grid">${seasonBtns}</div>
 
       <div class="section-label">Все случайные события (только в плюс)</div>
-      <div style="font-size:11.5px;line-height:1.5;color:var(--text-dim);">
+      <div style="font-size:11.5px;line-height:1.5;color:var(--ink-muted);">
         ${EVENT_LIST.map(x => `<div>• ${escapeHtml(x)}</div>`).join('')}
       </div>
     `;
 
-    showModal('🔮 Гримуар и события', html, [
+    showModal('Гримуар и события', html, [
       { label: 'Закрыть', className: 'primary-btn', onClick: closeModal },
     ]);
 
@@ -1399,8 +1476,8 @@
 
   function updateMilkLevel() {
     const count = state.achievements.length;
-    const ratio = count / ACHIEVEMENTS.length;
-    el.milkWrap.style.height = Math.round(5 + ratio * 28) + '%';
+    const pct = Math.max(4, Math.round((count / ACHIEVEMENTS.length) * 100));
+    if (el.milkMeterFill) el.milkMeterFill.style.width = pct + '%';
     let tier = MILK_TIERS[0];
     for (const mt of MILK_TIERS) {
       if (count >= mt.min) tier = mt;
@@ -1491,22 +1568,24 @@
     const now = Date.now();
     const pills = [];
     if (now < frenzyEnd) {
-      pills.push(`<span class="buff-pill">🔥 ×${frenzyMult} ДОХОД · ${Math.ceil((frenzyEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill">×${frenzyMult} ДОХОД · ${Math.ceil((frenzyEnd - now) / 1000)}с</span>`);
       el.arena.classList.add('frenzy');
+      if (el.padStateLabel) el.padStateLabel.textContent = `BOOST ×${frenzyMult}`;
     } else {
       el.arena.classList.remove('frenzy');
+      if (el.padStateLabel) el.padStateLabel.textContent = combo > 1.05 ? `COMBO ×${combo.toFixed(1)}` : 'READY';
     }
     if (now < clickBuffEnd) {
-      pills.push(`<span class="buff-pill click-buff">⚡ ×${clickBuffMult} КЛИК · ${Math.ceil((clickBuffEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill">×${clickBuffMult} КЛИК · ${Math.ceil((clickBuffEnd - now) / 1000)}с</span>`);
     }
     if (now < bldBuffEnd) {
-      pills.push(`<span class="buff-pill bld-buff">🏢 +${Math.round(bldBuffBonus * 100)}% · ${Math.ceil((bldBuffEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill">+${Math.round(bldBuffBonus * 100)}% · ${Math.ceil((bldBuffEnd - now) / 1000)}с</span>`);
     }
     if (now < discountEnd) {
-      pills.push(`<span class="buff-pill disc-buff">🏷️ -20% ЦЕНЫ · ${Math.ceil((discountEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill">-20% ЦЕНЫ · ${Math.ceil((discountEnd - now) / 1000)}с</span>`);
     }
     if (now < rainTapEnd) {
-      pills.push(`<span class="buff-pill rain-buff">🌠 ДОЖДЬ ×4 · ${Math.ceil((rainTapEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill">ВОЛНА ×4 · ${Math.ceil((rainTapEnd - now) / 1000)}с</span>`);
     }
     el.buffContainer.innerHTML = pills.join('');
 
@@ -1535,12 +1614,12 @@
     // Quick hint strip
     if (!activeTab && affUpg > 0) {
       el.nextUpgradeStrip.classList.remove('hidden');
-      el.quickStripText.textContent = `⚡ Доступно улучшений: ${affUpg}`;
+      el.quickStripText.textContent = `Доступно улучшений: ${affUpg}`;
       el.quickStripBtn.onclick = () => openTab('upgrades');
     } else if (!activeTab && affBld > 0) {
       const cheapest = BUILDINGS.find(b => state.bananas >= getSingleCost(b, state.buildings[b.id] || 0));
       el.nextUpgradeStrip.classList.remove('hidden');
-      el.quickStripText.textContent = `${getBuildingIcon(cheapest)} Можно купить: ${cheapest.name}`;
+      el.quickStripText.textContent = `Можно купить: ${cheapest.name}`;
       el.quickStripBtn.onclick = () => openTab('buildings');
     } else {
       el.nextUpgradeStrip.classList.add('hidden');
@@ -1695,7 +1774,7 @@
 
     if (activeTab === 'buildings') {
       const hero = getHero();
-      const html = BUILDINGS.map(b => {
+      const html = BUILDINGS.map((b, idx) => {
         const owned = state.buildings[b.id] || 0;
         const lv = state.buildingLevels[b.id] || 0;
         const lvCost = lv + 1;
@@ -1703,25 +1782,26 @@
         const plan = getBuyPlan(b);
         const can = !plan.cantAfford && state.bananas >= plan.cost;
         const unitCps = getBuildingUnitCps(b);
+        const num = String(idx + 1).padStart(2, '0');
         return `
           <div class="shop-card-wrap">
             <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-bld="${b.id}" type="button">
-              <div class="card-icon">${getBuildingIcon(b, hero)}</div>
+              <div class="card-icon"><span class="card-idx">${num}</span>${getBuildingSvg(b)}</div>
               <div class="card-info">
                 <div class="card-title-row">
-                  <span class="card-title">${b.name}${lv > 0 ? ` <small class="bld-lv">Ур.${lv}</small>` : ''}</span>
+                  <span class="card-title">${b.name}${lv > 0 ? ` <small class="bld-lv">L${lv}</small>` : ''}</span>
                   <span class="card-count">${owned}</span>
                 </div>
                 <div class="card-desc">${b.desc}</div>
                 <div class="card-meta">
-                  <span class="card-cost ${can ? '' : 'cant'}">${hero.icon} ${fmt(plan.cost)} ${plan.qty > 1 ? `(×${plan.qty})` : ''}</span>
+                  <span class="card-cost ${can ? '' : 'cant'}">${fmt(plan.cost)} ${plan.qty > 1 ? `(×${plan.qty})` : ''}</span>
                   <span class="card-gain">+${fmt(unitCps)} / с</span>
                 </div>
               </div>
             </button>
             <button class="lvl-btn ${canLv ? 'can' : ''}" data-lvl-bld="${b.id}" ${canLv ? '' : 'disabled'} type="button" title="Уровень +1 (+10% навсегда)">
-              <span>+1 Ур</span>
-              <span>💠 ${lvCost}</span>
+              <span>+1 LV</span>
+              <span class="lvl-btn-cost">${ic('diamond')}${lvCost}</span>
             </button>
           </div>
         `;
@@ -1768,7 +1848,7 @@
         const catClass = u.cat === 'kitten' ? 'cat-kitten' : u.cat === 'synergy' ? 'cat-synergy' : u.cat === 'event' ? 'cat-event' : '';
         return `
           <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-upg="${u.id}" type="button">
-            <div class="card-icon">${du.icon}</div>
+            <div class="card-icon">${getUpgradeSvg(u)}</div>
             <div class="card-info">
               <div class="card-title-row">
                 <span class="card-title">${escapeHtml(du.name)}</span>
@@ -1776,8 +1856,8 @@
               </div>
               <div class="card-desc">${escapeHtml(u.desc)}</div>
               <div class="card-meta">
-                <span class="card-cost ${can ? '' : 'cant'}">${hero.icon} ${fmt(u.cost)}</span>
-                <span class="card-gain">${can ? 'Купить' : 'Копим'}</span>
+                <span class="card-cost ${can ? '' : 'cant'}">${fmt(u.cost)}</span>
+                <span class="card-gain">${can ? 'КУПИТЬ' : 'КОПИМ'}</span>
               </div>
             </div>
           </button>
@@ -1801,7 +1881,7 @@
         const ok = state.achievements.includes(a.id);
         return `
           <div class="ach-card ${ok ? 'unlocked' : ''}">
-            <div class="ach-emoji">${ok ? getAchievementIcon(a, hero) : '🔒'}</div>
+            <div class="ach-emoji">${ok ? getAchievementSvg(a) : ic('lock')}</div>
             <div class="ach-name">${ok ? escapeHtml(a.name) : 'Секрет'}</div>
             <div class="ach-desc">${escapeHtml(a.desc)}</div>
           </div>
@@ -1832,11 +1912,11 @@
         const can = !owned && state.heavenlyChips >= hu.cost;
         return `
           <button class="shop-card ${owned ? 'affordable' : can ? 'affordable' : 'locked'}" data-buy-hv="${hu.id}" ${owned || !can ? 'disabled' : ''} type="button">
-            <div class="card-icon">${hu.icon}</div>
+            <div class="card-icon">${getHeavenlySvg(hu)}</div>
             <div class="card-info">
               <div class="card-title-row">
                 <span class="card-title">${escapeHtml(hu.name)}</span>
-                <span class="tier-tag">${owned ? 'Открыто' : `🌌 ${hu.cost}`}</span>
+                <span class="tier-tag">${owned ? 'ОТКРЫТО' : `${hu.cost} ФШ`}</span>
               </div>
               <div class="card-desc">${escapeHtml(hu.desc)}</div>
             </div>
@@ -1864,7 +1944,7 @@
           До следующей фишки: <b>${fmt(need)}</b> за всё время
         </div>
         <button id="ascendBtn" class="primary-btn" ${pending > 0 ? '' : 'disabled'} type="button">
-          🌌 Вознестись (+${fmt(pending)})
+          Вознестись (+${fmt(pending)})
         </button>
         <div class="section-label">Дерево престижа (навсегда)</div>
         <div class="list-col">${treeHtml}</div>
@@ -1924,7 +2004,7 @@
             <div class="stat-value">${state.upgrades.length} / ${UPGRADES.length}</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-label">До кристалла 💠</div>
+            <div class="stat-label">До кристалла</div>
             <div class="stat-value">${fmtDuration(lumpLeft)}</div>
           </div>
         </div>
@@ -1935,17 +2015,17 @@
         </div>
         <div class="btn-stack">
           ${otaReadyInfo && otaReadyInfo.kind === 'apk'
-            ? `<button id="installOtaApkBtn" class="primary-btn" style="margin-top:0" type="button">📲 Установить обновление APK v${escapeHtml(otaReadyInfo.version)}</button>`
+            ? `<button id="installOtaApkBtn" class="primary-btn" style="margin-top:0" type="button">Установить APK v${escapeHtml(otaReadyInfo.version)}</button>`
             : (otaReadyInfo && otaReadyInfo.kind === 'web'
-              ? `<button id="applyOtaWebBtn" class="primary-btn" style="margin-top:0" type="button">✨ Перезапустить и применить v${escapeHtml(otaReadyInfo.version)}</button>`
+              ? `<button id="applyOtaWebBtn" class="primary-btn" style="margin-top:0" type="button">Применить v${escapeHtml(otaReadyInfo.version)}</button>`
               : '')}
-          <button id="checkOtaBtn" class="${otaReadyInfo ? 'secondary-btn' : 'primary-btn'}" style="margin-top:0" type="button">🔄 Проверить обновления</button>
-          <button id="toggleThemeBtn" class="secondary-btn" type="button">${uiTheme === 'dark' ? '🌙 Тема: Тёмная' : '☀️ Тема: Светлая'}</button>
-          <button id="renameFarmBtn" class="secondary-btn" type="button">✏️ Название: ${escapeHtml(state.farmName)}</button>
-          <button id="exportBtn" class="secondary-btn" type="button">📤 Экспортировать сейв</button>
-          <button id="importBtn" class="secondary-btn" type="button">📥 Импортировать сейв</button>
-          <button id="saveNowBtn" class="secondary-btn" type="button">💾 Сохранить сейчас</button>
-          <button id="resetBtn" class="danger-btn" type="button">🗑️ Сбросить весь прогресс</button>
+          <button id="checkOtaBtn" class="${otaReadyInfo ? 'secondary-btn' : 'primary-btn'}" style="margin-top:0" type="button">Проверить обновления</button>
+          <button id="toggleThemeBtn" class="secondary-btn" type="button">${uiTheme === 'dark' ? 'Тема: Карбон (тёмная)' : 'Тема: Мел (светлая)'}</button>
+          <button id="renameFarmBtn" class="secondary-btn" type="button">Название: ${escapeHtml(state.farmName)}</button>
+          <button id="exportBtn" class="secondary-btn" type="button">Экспортировать сейв</button>
+          <button id="importBtn" class="secondary-btn" type="button">Импортировать сейв</button>
+          <button id="saveNowBtn" class="secondary-btn" type="button">Сохранить сейчас</button>
+          <button id="resetBtn" class="danger-btn" type="button">Сбросить весь прогресс</button>
         </div>
         <div class="hero-sub" style="text-align:center;margin-top:12px;font-size:11px;opacity:0.68;">
           CaP-C v${escapeHtml(WEB_VERSION)}<br/>${escapeHtml(devInfo)}
@@ -1969,7 +2049,8 @@
       }
       $('toggleThemeBtn').addEventListener('click', () => {
         applyUiTheme(uiTheme === 'dark' ? 'light' : 'dark');
-        showToast(uiTheme === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема', uiTheme === 'dark' ? '🌙' : '☀️');
+        if (typeof drawStarsFrame === 'function') drawStarsFrame(0);
+        showToast(uiTheme === 'dark' ? 'Тема: Карбон' : 'Тема: Мел', uiTheme === 'dark' ? 'moon' : 'sun');
         renderDrawerContent();
       });
       $('checkOtaBtn').addEventListener('click', () => {

@@ -1,43 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Soft golden glow -->
+    <!-- Flat offset shadow -->
     <path
-        android:fillColor="#30FACC15"
-        android:pathData="M54,55m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
-    <!-- Realistic plump yellow banana body -->
+        android:fillColor="#242422"
+        android:pathData="M71,33 C76,41 77,54 70,66 C63,78 50,86 33,84 C29,84 27,82 28,79 C29,76 31,75 35,74 C48,72 58,64 62,50 C64,44 64,38 66,34 C67,32 70,31 71,33 Z" />
+    <!-- Flat signal yellow geometric banana -->
     <path
-        android:pathData="M71,27 C75,32 78,43 73,56 C67,70 53,79 34,80 C28,80 24,78 24,75 C24,72 28,70 33,69 C48,66 59,57 63,43 C65,36 65,30 67,27 C68,26 70,26 71,27 Z"
-        android:strokeWidth="1.2"
-        android:strokeColor="#CA8A04">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:startX="28"
-                android:startY="78"
-                android:endX="72"
-                android:endY="28"
-                android:type="linear">
-                <item android:color="#EAB308" android:offset="0" />
-                <item android:color="#FDE047" android:offset="0.52" />
-                <item android:color="#FEF08A" android:offset="0.78" />
-                <item android:color="#A3E635" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- Inner highlight -->
+        android:fillColor="#F5C400"
+        android:strokeColor="#111110"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round"
+        android:pathData="M69,31 C74,39 75,52 68,64 C61,76 48,84 31,82 C27,82 25,80 26,77 C27,74 29,73 33,72 C46,70 56,62 60,48 C62,42 62,36 64,32 C65,30 68,29 69,31 Z" />
+    <!-- Stem cap -->
     <path
-        android:fillColor="#65FFFFFF"
-        android:pathData="M67,33 C68,42 64,56 50,67 C43,72 35,74 31,73 C45,69 57,59 62,43 C64,38 65,35 67,33 Z" />
-    <!-- Woody stem -->
+        android:fillColor="#ECECE6"
+        android:strokeColor="#111110"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M64,32 L68,25 L73,27 L69,33 Z" />
+    <!-- Technical dot accent -->
     <path
-        android:fillColor="#78350F"
-        android:pathData="M66,28 L69,21 L73,23 L70,29 Z" />
-    <!-- Blossom tip -->
+        android:fillColor="#111110"
+        android:pathData="M36,42m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
     <path
-        android:fillColor="#451A03"
-        android:pathData="M24,75 C23,76 22,78 24,79 C26,79 27,78 28,76 Z" />
+        android:fillColor="#F5C400"
+        android:pathData="M72,72m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
 </vector>
