@@ -4,66 +4,227 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0e0e0e" />
-  <meta name="description" content="CaP-C — минималистичный офлайн-кликер для Android: 4 героя, 18 зданий, 155 улучшений, 52 ачивки, престиж, гримуар и подписанные OTA-обновления без рекламы и трекеров." />
-  <meta property="og:title" content="CaP-C v2.2.0 — Офлайн-кликер для Android" />
-  <meta property="og:description" content="Четыре героя с уникальными бонусами, общий прогресс 100% офлайн и подписанные обновления по воздуху." />
+  <meta name="description" content="CaP-C — офлайн-кликер для Android. Без рекламы и трекеров, подписанные OTA-обновления." />
+  <meta property="og:title" content="CaP-C v2.2.0" />
+  <meta property="og:description" content="Офлайн-кликер для Android. 4 героя, подписанный APK и OTA." />
   <meta property="og:type" content="website" />
-  <title>CaP-C — Обновления и APK</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>CaP-C — v2.2.0</title>
+  <link rel="stylesheet" href="style.css?v=2.2.0-r2" />
 </head>
 <body>
-  <main class="card">
-    <div class="meta-bar">
-      <span class="tag">ANDROID · OFFLINE</span>
-      <span class="rev">REV 2.2.0</span>
-    </div>
+  <input class="state-input" type="checkbox" id="theme-light" aria-label="Светлая тема Мел" />
+  <input class="state-input" type="radio" name="hero" id="hero-banana" checked aria-label="FIG.01 Банан" />
+  <input class="state-input" type="radio" name="hero" id="hero-rooster" aria-label="FIG.02 Петух" />
+  <input class="state-input" type="radio" name="hero" id="hero-cat" aria-label="FIG.03 Кошка" />
+  <input class="state-input" type="radio" name="hero" id="hero-peach" aria-label="FIG.04 Персик" />
 
-    <div class="hero-strip" aria-label="Доступные герои">
-      <div class="hero-tile tile-banana" title="Банан">
-        <span class="glyph" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M16.5 5c1.5 2.5 1.5 6.8-.5 10.2-2.2 3.6-6.2 5.4-10.5 4.8-.8-.1-1-.8-.4-1.3 3.2-1.2 5.8-3.4 7.4-6.8 1.2-2.4 1.6-4.8 2-6.7.2-.7 1.4-.9 2-.2Z"/></svg>
-        </span>
-        <span class="tile-label">FIG.01</span>
+  <div class="page-bg">
+    <main class="card">
+      <header class="topbar">
+        <div class="brand-chip">
+          <span class="brand-badge" aria-hidden="true">
+            <svg class="badge-glyph badge-banana" viewBox="0 0 24 24"><path d="M16.5 5c1.5 2.5 1.5 6.8-.5 10.2-2.2 3.6-6.2 5.4-10.5 4.8-.8-.1-1-.8-.4-1.3 3.2-1.2 5.8-3.4 7.4-6.8 1.2-2.4 1.6-4.8 2-6.7.2-.7 1.4-.9 2-.2Z"/></svg>
+            <svg class="badge-glyph badge-rooster" viewBox="0 0 24 24"><path d="M9 8V5.5a1.5 1.5 0 0 1 3 0V6a1.5 1.5 0 0 1 3 0v2"/><path d="M8 10h8v6a4 4 0 0 1-8 0v-6Z"/><path d="M8 11 4.5 12.5 8 14M16 14l4-3-1 5-3 1"/></svg>
+            <svg class="badge-glyph badge-cat" viewBox="0 0 24 24"><path d="M5 14V6l4 3h6l4-3v8a6 6 0 0 1-14 0Z"/><circle cx="9.5" cy="13.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="0.9" fill="currentColor" stroke="none"/></svg>
+            <svg class="badge-glyph badge-peach" viewBox="0 0 24 24"><path d="M12 8C9.8 6.5 5 7.2 5 13c0 4.6 3.6 7.4 7 8 3.4-.6 7-3.4 7-8 0-5.8-4.8-6.5-7-5Z"/><path d="M12 8V4.5M12.5 6c1.5-2 3.8-2.2 5.5-1.2-.8 2-3 2.7-5.5 1.2Z"/></svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">CaP-C</span>
+            <span class="brand-sub">ANDROID · OFFLINE</span>
+          </span>
+        </div>
+
+        <div class="top-actions">
+          <span class="rev-pill">
+            <span class="rev-diamond" aria-hidden="true"></span>
+            <span>v2.2.0</span>
+          </span>
+          <label class="icon-btn" for="theme-light" title="Тема: Карбон / Мел" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8"/>
+              <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/>
+            </svg>
+          </label>
+        </div>
+      </header>
+
+      <div class="ticker-wrap">
+        <span class="ticker-tag">APK</span>
+        <span class="ticker-text">Без рекламы, трекеров и сети</span>
       </div>
-      <div class="hero-tile tile-rooster" title="Петух">
-        <span class="glyph" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 8V5.5a1.5 1.5 0 0 1 3 0V6a1.5 1.5 0 0 1 3 0v2"/><path d="M8 10h8v6a4 4 0 0 1-8 0v-6Z"/><path d="M8 11 4.5 12.5 8 14M16 14l4-3-1 5-3 1"/></svg>
-        </span>
-        <span class="tile-label">FIG.02</span>
+
+      <section class="readout" aria-label="Сведения о релизе">
+        <div class="readout-main">
+          <h1>CaP-C</h1>
+          <span class="readout-label">ANDROID</span>
+        </div>
+        <div class="telemetry-row">
+          <div class="telemetry-cell">
+            <span class="telemetry-k"><span class="pulse-dot" aria-hidden="true"></span>СТАТУС</span>
+            <span class="telemetry-v">ГОТОВ</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-k">ПОДПИСЬ</span>
+            <span class="telemetry-v">ECDSA</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="arena" aria-label="Герои приложения">
+        <div class="arena-pad">
+          <div class="pad-frame">
+            <span class="pad-bracket tl" aria-hidden="true"></span>
+            <span class="pad-bracket tr" aria-hidden="true"></span>
+            <span class="pad-bracket bl" aria-hidden="true"></span>
+            <span class="pad-bracket br" aria-hidden="true"></span>
+            <span class="pad-meta tl">
+              <span class="meta-code code-banana">FIG.01</span>
+              <span class="meta-code code-rooster">FIG.02</span>
+              <span class="meta-code code-cat">FIG.03</span>
+              <span class="meta-code code-peach">FIG.04</span>
+            </span>
+            <span class="pad-meta tr">READY</span>
+          </div>
+
+          <div class="hero-stage">
+          <div class="hero-dial">
+            <div class="hero-svg-wrap svg-banana" aria-hidden="true">
+              <svg class="hero-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+                <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <path d="M180 54 C194 76 196 114 176 150 C156 186 116 208 66 204 C54 203 48 197 50 189 C52 181 60 177 72 175 C110 168 139 144 152 104 C157 86 158 68 164 56 C168 49 176 48 180 54 Z" fill="var(--hero-shadow)" transform="translate(8,8)" />
+                <path d="M180 54 C194 76 196 114 176 150 C156 186 116 208 66 204 C54 203 48 197 50 189 C52 181 60 177 72 175 C110 168 139 144 152 104 C157 86 158 68 164 56 C168 49 176 48 180 54 Z" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M167 74 C166 108 152 140 124 164 C105 180 82 189 64 191" stroke="var(--hero-stroke)" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+                <path d="M164 68 C168 88 162 116 146 140 C134 158 118 172 98 181" stroke="var(--hero-highlight)" stroke-width="5" stroke-linecap="round" opacity="0.45" />
+                <path d="M165 55 L176 36 L190 42 L179 59 Z" fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3" stroke-linejoin="round" />
+                <rect x="44" y="185" width="12" height="12" rx="2" transform="rotate(-14 50 191)" fill="var(--hero-stroke)" />
+                <circle cx="88" cy="84" r="5" fill="var(--hero-stroke)" />
+                <circle cx="104" cy="70" r="2.5" fill="var(--hero-accent)" />
+                <circle cx="198" cy="186" r="3.5" fill="var(--hero-accent)" />
+              </svg>
+            </div>
+
+            <div class="hero-svg-wrap svg-rooster" aria-hidden="true">
+              <svg class="hero-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+                <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <rect x="74" y="88" width="108" height="114" rx="50" fill="var(--hero-shadow)" transform="translate(8,8)" />
+                <path d="M98 86 L98 54 C98 44 114 44 114 54 L114 70 C114 42 134 38 134 56 L134 68 C134 46 154 48 154 66 L154 88 Z" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M168 138 L216 98 L212 132 L228 148 L178 170 Z" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M84 134 C84 96 106 78 132 78 C158 78 178 96 178 134 L178 164 C178 190 158 206 132 206 C104 206 84 188 84 162 Z" fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M86 112 L52 126 L86 140 Z" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <rect x="76" y="138" width="14" height="24" rx="7" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3" />
+                <path d="M126 142 C146 142 162 154 162 174 L126 174 Z" fill="var(--hero-surface)" stroke="var(--hero-stroke)" stroke-width="3" stroke-linejoin="round" />
+                <line x1="136" y1="154" x2="152" y2="154" stroke="var(--hero-accent)" stroke-width="3" stroke-linecap="round" />
+                <line x1="136" y1="164" x2="156" y2="164" stroke="var(--hero-accent)" stroke-width="3" stroke-linecap="round" />
+                <circle cx="110" cy="114" r="7" fill="var(--hero-stroke)" />
+                <circle cx="108" cy="112" r="2.2" fill="var(--hero-fill)" />
+                <path d="M114 206 L114 222 M104 222 L124 222 M146 206 L146 222 M136 222 L156 222" stroke="var(--hero-ext-stroke)" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="hero-svg-wrap svg-cat" aria-hidden="true">
+              <svg class="hero-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+                <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <path d="M62 150 L62 62 L106 94 L154 94 L198 62 L198 150 C198 188 168 210 130 210 C92 210 62 188 62 150 Z" fill="var(--hero-shadow)" transform="translate(8,8)" />
+                <path d="M62 150 L62 62 L106 94 L154 94 L198 62 L198 150 C198 188 168 210 130 210 C92 210 62 188 62 150 Z" fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <polygon points="74,84 74,116 102,102" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+                <polygon points="186,84 186,116 158,102" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+                <rect x="122" y="106" width="16" height="6" rx="3" fill="var(--hero-accent)" />
+                <rect x="88" y="128" width="22" height="14" rx="7" fill="var(--hero-stroke)" />
+                <rect x="150" y="128" width="22" height="14" rx="7" fill="var(--hero-stroke)" />
+                <circle cx="96" cy="133" r="3" fill="var(--hero-accent)" />
+                <circle cx="158" cy="133" r="3" fill="var(--hero-accent)" />
+                <polygon points="122,152 138,152 130,163" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M114 173 L130 173 L130 163 M130 173 L146 173" stroke="var(--hero-stroke)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <line x1="36" y1="146" x2="72" y2="152" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+                <line x1="38" y1="166" x2="72" y2="164" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+                <line x1="224" y1="146" x2="188" y2="152" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+                <line x1="222" y1="166" x2="188" y2="164" stroke="var(--hero-ext-stroke)" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="hero-svg-wrap svg-peach" aria-hidden="true">
+              <svg class="hero-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="130" r="108" stroke="var(--hero-guide)" stroke-width="1" stroke-dasharray="3 6" />
+                <line x1="130" y1="14" x2="130" y2="26" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="130" y1="234" x2="130" y2="246" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="14" y1="130" x2="26" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <line x1="234" y1="130" x2="246" y2="130" stroke="var(--hero-guide)" stroke-width="1.5" />
+                <path d="M130 92 C108 76 58 84 58 142 C58 188 94 214 130 218 C166 214 202 188 202 142 C202 84 152 76 130 92 Z" fill="var(--hero-shadow)" transform="translate(8,8)" />
+                <path d="M130 90 L130 56" stroke="var(--hero-ext-stroke)" stroke-width="4" stroke-linecap="round" />
+                <path d="M132 68 C134 42 162 34 186 44 C178 68 156 78 132 68 Z" fill="var(--hero-fill)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <line x1="140" y1="63" x2="168" y2="51" stroke="var(--hero-stroke)" stroke-width="2" stroke-linecap="round" />
+                <path d="M130 92 C108 76 58 84 58 142 C58 188 94 214 130 218 C166 214 202 188 202 142 C202 84 152 76 130 92 Z" fill="var(--hero-accent)" stroke="var(--hero-stroke)" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M130 92 C116 126 118 168 130 216" stroke="var(--hero-stroke)" stroke-width="3" stroke-linecap="round" />
+                <path d="M84 118 C76 136 76 158 86 176" stroke="var(--hero-highlight)" stroke-width="5" stroke-linecap="round" opacity="0.5" />
+                <circle cx="164" cy="128" r="3" fill="var(--hero-stroke)" />
+                <circle cx="174" cy="142" r="2" fill="var(--hero-stroke)" />
+                <circle cx="158" cy="146" r="2" fill="var(--hero-stroke)" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="hero-strip" role="group" aria-label="Выбор героя">
+            <label class="hero-tile tile-banana" for="hero-banana" title="Банан">
+              <span class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M16.5 5c1.5 2.5 1.5 6.8-.5 10.2-2.2 3.6-6.2 5.4-10.5 4.8-.8-.1-1-.8-.4-1.3 3.2-1.2 5.8-3.4 7.4-6.8 1.2-2.4 1.6-4.8 2-6.7.2-.7 1.4-.9 2-.2Z"/></svg>
+              </span>
+              <span class="tile-label">01</span>
+            </label>
+            <label class="hero-tile tile-rooster" for="hero-rooster" title="Петух">
+              <span class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 8V5.5a1.5 1.5 0 0 1 3 0V6a1.5 1.5 0 0 1 3 0v2"/><path d="M8 10h8v6a4 4 0 0 1-8 0v-6Z"/><path d="M8 11 4.5 12.5 8 14M16 14l4-3-1 5-3 1"/></svg>
+              </span>
+              <span class="tile-label">02</span>
+            </label>
+            <label class="hero-tile tile-cat" for="hero-cat" title="Кошка">
+              <span class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 14V6l4 3h6l4-3v8a6 6 0 0 1-14 0Z"/><circle cx="9.5" cy="13.5" r="0.9" fill="currentColor"/><circle cx="14.5" cy="13.5" r="0.9" fill="currentColor"/></svg>
+              </span>
+              <span class="tile-label">03</span>
+            </label>
+            <label class="hero-tile tile-peach" for="hero-peach" title="Персик">
+              <span class="glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 8C9.8 6.5 5 7.2 5 13c0 4.6 3.6 7.4 7 8 3.4-.6 7-3.4 7-8 0-5.8-4.8-6.5-7-5Z"/><path d="M12 8V4.5M12.5 6c1.5-2 3.8-2.2 5.5-1.2-.8 2-3 2.7-5.5 1.2Z"/></svg>
+              </span>
+              <span class="tile-label">04</span>
+            </label>
+          </div>
+        </div>
+        </div>
+
+        <div class="accent-bar" aria-hidden="true"><span class="accent-bar-fill"></span></div>
+      </section>
+
+      <div class="cta-group">
+        <a class="btn primary" href="/apk/NeonClicker.apk" download="CaP-C-v2.2.0.apk">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>
+          </svg>
+          <span>Скачать APK · v2.2.0</span>
+        </a>
+        <a class="btn secondary" href="/manifest.json">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4h7l4 4v12H7V4Z"/>
+            <path d="M14 4v4h4M10 13h5M10 16h3"/>
+          </svg>
+          <span>OTA-манифест</span>
+        </a>
       </div>
-      <div class="hero-tile tile-cat" title="Кошка">
-        <span class="glyph" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M5 14V6l4 3h6l4-3v8a6 6 0 0 1-14 0Z"/><circle cx="9.5" cy="13.5" r="0.9" fill="currentColor"/><circle cx="14.5" cy="13.5" r="0.9" fill="currentColor"/></svg>
-        </span>
-        <span class="tile-label">FIG.03</span>
-      </div>
-      <div class="hero-tile tile-peach" title="Персик">
-        <span class="glyph" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 8C9.8 6.5 5 7.2 5 13c0 4.6 3.6 7.4 7 8 3.4-.6 7-3.4 7-8 0-5.8-4.8-6.5-7-5Z"/><path d="M12 8V4.5M12.5 6c1.5-2 3.8-2.2 5.5-1.2-.8 2-3 2.7-5.5 1.2Z"/></svg>
-        </span>
-        <span class="tile-label">FIG.04</span>
-      </div>
-    </div>
 
-    <h1>CaP-C <span class="ver">v2.2.0</span></h1>
-    <p class="lead">Матовый индустриальный интерфейс без лишнего шума. Четыре героя, 18 зданий, 155 улучшений, дерево престижа, гримуар и только положительные случайные события.</p>
-
-    <div class="cta-group">
-      <a class="btn primary" href="/apk/NeonClicker.apk" download="CaP-C-v2.2.0.apk">Скачать APK v2.2.0</a>
-      <a class="btn secondary" href="/manifest.json">Открыть OTA-манифест</a>
-    </div>
-
-    <section class="notes" aria-labelledby="inside-heading">
-      <h2 id="inside-heading">Спецификация</h2>
-      <ul>
-        <li>Переключение героев слева сверху: Банан, Петух, Кошка, Персик.</li>
-        <li>Тёмная (Карбон) и светлая (Мел) темы, единое офлайн-сохранение.</li>
-        <li>Подписанное OTA раз в день при входе (ECDSA P-256 + SHA-256).</li>
-        <li>Проверено на Pixel 8a, поддержка CMF Phone 1 и CMF Phone 2 Pro.</li>
-      </ul>
-    </section>
-
-    <p class="foot">aiurat.vip · Без рекламы и трекеров</p>
-  </main>
+      <footer class="foot">aiurat.vip · 100% офлайн</footer>
+    </main>
+  </div>
 </body>
 </html>
