@@ -1766,7 +1766,12 @@
           Статус: ${escapeHtml(otaStatus)}
         </div>
         <div class="btn-stack">
-          <button id="checkOtaBtn" class="primary-btn" style="margin-top:0" type="button">🔄 Проверить обновления</button>
+          ${otaReadyInfo && otaReadyInfo.kind === 'apk'
+            ? `<button id="installOtaApkBtn" class="primary-btn" style="margin-top:0" type="button">📲 Установить обновление APK v${escapeHtml(otaReadyInfo.version)}</button>`
+            : (otaReadyInfo && otaReadyInfo.kind === 'web'
+              ? `<button id="applyOtaWebBtn" class="primary-btn" style="margin-top:0" type="button">✨ Перезапустить и применить v${escapeHtml(otaReadyInfo.version)}</button>`
+              : '')}
+          <button id="checkOtaBtn" class="${otaReadyInfo ? 'secondary-btn' : 'primary-btn'}" style="margin-top:0" type="button">🔄 Проверить обновления</button>
           <button id="renameFarmBtn" class="secondary-btn" type="button">✏️ Название: ${escapeHtml(state.farmName)}</button>
           <button id="exportBtn" class="secondary-btn" type="button">📤 Экспортировать сейв</button>
           <button id="importBtn" class="secondary-btn" type="button">📥 Импортировать сейв</button>
@@ -1778,6 +1783,21 @@
         </div>
       `;
 
+      if ($('installOtaApkBtn')) {
+        $('installOtaApkBtn').addEventListener('click', () => {
+          if (window.BananaNative && typeof window.BananaNative.installPendingApk === 'function') {
+            window.BananaNative.installPendingApk();
+          }
+        });
+      }
+      if ($('applyOtaWebBtn')) {
+        $('applyOtaWebBtn').addEventListener('click', () => {
+          if (window.BananaNative && typeof window.BananaNative.applyPendingWebUpdate === 'function') {
+            saveGame();
+            window.BananaNative.applyPendingWebUpdate();
+          }
+        });
+      }
       $('checkOtaBtn').addEventListener('click', () => {
         if (window.BananaNative && typeof window.BananaNative.checkForUpdates === 'function') {
           showToast('Проверяем обновления…', '🔄');
