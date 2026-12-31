@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_deep">#FFF7D6</color>
-    <color name="accent_purple">#7C3AED</color>
-    <color name="accent_blue">#0284C7</color>
+    <color name="bg_deep">#16122C</color>
+    <color name="accent_purple">#8B5CF6</color>
+    <color name="accent_blue">#38BDF8</color>
 </resources>

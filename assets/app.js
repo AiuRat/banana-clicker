@@ -8,7 +8,26 @@
   } = D;
 
   const SAVE_KEY = 'neon_banana_clicker_save_v1';
-  const WEB_VERSION = '2.1.0';
+  const WEB_VERSION = '2.1.1';
+  const UI_THEME_KEY = 'capc_theme_v1';
+  let uiTheme = 'dark';
+  try {
+    const savedTheme = localStorage.getItem(UI_THEME_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') uiTheme = savedTheme;
+  } catch (_) {}
+
+  function applyUiTheme(mode) {
+    uiTheme = mode === 'light' ? 'light' : 'dark';
+    document.body.dataset.theme = uiTheme;
+    try { localStorage.setItem(UI_THEME_KEY, uiTheme); } catch (_) {}
+    const isLight = uiTheme === 'light';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const bg1 = getComputedStyle(document.body).getPropertyValue('--bg-1').trim();
+    if (metaTheme && bg1) metaTheme.setAttribute('content', bg1);
+    if (window.BananaNative && typeof window.BananaNative.setLightSystemBars === 'function') {
+      try { window.BananaNative.setLightSystemBars(isLight); } catch (_) {}
+    }
+  }
   const COST_MULT = 1.15;
   const LUMP_GROW_SEC = 4 * 3600; // 1 star crystal every 4h (+ faster via prestige/events)
 
@@ -690,16 +709,7 @@
   function applyHeroTheme() {
     const hero = getHero();
     el.body.dataset.hero = hero.id;
-    const root = document.documentElement.style;
-    root.setProperty('--bg-1', hero.theme.bg1);
-    root.setProperty('--bg-2', hero.theme.bg2);
-    root.setProperty('--bg-3', hero.theme.bg3);
-    root.setProperty('--accent-a', hero.theme.accentA);
-    root.setProperty('--accent-b', hero.theme.accentB);
-    root.setProperty('--accent-c', hero.theme.accentC);
-    root.setProperty('--halo-1', hero.theme.halo);
-    root.setProperty('--halo-2', hero.theme.halo2);
-    root.setProperty('--count-grad', hero.theme.countGrad);
+    applyUiTheme(uiTheme);
 
     el.heroSwitchIcon.textContent = hero.icon;
     el.heroSwitchName.textContent = hero.name;
@@ -707,9 +717,6 @@
     el.heroUnitLabel.textContent = hero.unit;
     el.heroSvgHost.innerHTML = HERO_SVGS[hero.id] || HERO_SVGS.banana;
     el.bananaBtn.setAttribute('aria-label', `Кликнуть: ${hero.name}`);
-
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', hero.theme.bg1);
   }
 
   function selectHero(id) {
@@ -1933,6 +1940,7 @@
               ? `<button id="applyOtaWebBtn" class="primary-btn" style="margin-top:0" type="button">✨ Перезапустить и применить v${escapeHtml(otaReadyInfo.version)}</button>`
               : '')}
           <button id="checkOtaBtn" class="${otaReadyInfo ? 'secondary-btn' : 'primary-btn'}" style="margin-top:0" type="button">🔄 Проверить обновления</button>
+          <button id="toggleThemeBtn" class="secondary-btn" type="button">${uiTheme === 'dark' ? '🌙 Тема: Тёмная' : '☀️ Тема: Светлая'}</button>
           <button id="renameFarmBtn" class="secondary-btn" type="button">✏️ Название: ${escapeHtml(state.farmName)}</button>
           <button id="exportBtn" class="secondary-btn" type="button">📤 Экспортировать сейв</button>
           <button id="importBtn" class="secondary-btn" type="button">📥 Импортировать сейв</button>
@@ -1959,6 +1967,11 @@
           }
         });
       }
+      $('toggleThemeBtn').addEventListener('click', () => {
+        applyUiTheme(uiTheme === 'dark' ? 'light' : 'dark');
+        showToast(uiTheme === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема', uiTheme === 'dark' ? '🌙' : '☀️');
+        renderDrawerContent();
+      });
       $('checkOtaBtn').addEventListener('click', () => {
         if (window.BananaNative && typeof window.BananaNative.checkForUpdates === 'function') {
           showToast('Проверяем обновления…', '🔄');

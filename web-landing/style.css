@@ -1,18 +1,19 @@
-/* ================= CaP-C Landing — Arcade Pop / Toybox ================= */
+/* ================= CaP-C Landing — Dark Toybox / Arcade Pop ================= */
 :root {
-  color-scheme: light;
-  --bg-1: #fff7d6;
-  --bg-2: #ffe694;
-  --bg-3: #d8f3ff;
-  --ink: #1e1938;
-  --ink-soft: #433864;
-  --ink-muted: #5b4f7a;
-  --border: #251e45;
-  --lip: #dfd0aa;
-  --surface: #fffdf7;
-  --surface-alt: #fff7e8;
-  --accent-a: #7c3aed;
-  --accent-b: #0284c7;
+  color-scheme: dark;
+  --bg-1: #16122c;
+  --bg-2: #221a46;
+  --bg-3: #122847;
+  --ink: #f8f6ff;
+  --ink-soft: #d7cff2;
+  --ink-muted: #b7aed8;
+  --border: #0b0718;
+  --card-ring: #453b75;
+  --surface: #231e42;
+  --surface-alt: #1b1636;
+  --accent-a: #6d28d9;
+  --accent-a-hover: #7c3aed;
+  --accent-b: #38bdf8;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -27,8 +28,8 @@ body {
   font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink);
   background:
-    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.78), transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.28), transparent 42%),
+    radial-gradient(circle at 18% 12%, rgba(167, 139, 250, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.2), transparent 44%),
     linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
   position: relative;
   overflow-x: hidden;
@@ -38,7 +39,7 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(196, 134, 14, 0.16) 2.2px, transparent 2.3px);
+  background-image: radial-gradient(rgba(196, 181, 253, 0.14) 2.2px, transparent 2.3px);
   background-size: 26px 26px;
 }
 
@@ -50,7 +51,7 @@ body {
   padding: 26px 22px 22px;
   border-radius: 28px;
   background: var(--surface);
-  border: 3px solid var(--border);
+  border: 3px solid var(--card-ring);
   box-shadow: 0 10px 0 var(--border);
   text-align: center;
   animation: cardIn 0.34s var(--spring);
@@ -65,13 +66,13 @@ body {
   display: inline-block;
   padding: 5px 12px;
   border-radius: 999px;
-  background: #fef08a;
+  background: #fde047;
   border: 2px solid var(--border);
   box-shadow: 0 2px 0 var(--border);
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.08em;
-  color: var(--ink);
+  color: #1e1938;
   margin-bottom: 16px;
 }
 
@@ -85,8 +86,8 @@ body {
 .hero-tile {
   padding: 10px 4px 8px;
   border-radius: 16px;
-  border: 2.5px solid var(--border);
-  box-shadow: 0 4px 0 var(--lip);
+  border: 2.5px solid var(--card-ring);
+  box-shadow: 0 4px 0 var(--border);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,10 +101,10 @@ body {
   transform: translateY(-3px) rotate(-2deg);
 }
 
-.tile-banana { background: #fff7d6; }
-.tile-rooster { background: #ffe8db; }
-.tile-cat { background: #f1e6ff; }
-.tile-peach { background: #ffe4eb; }
+.tile-banana { background: #312859; }
+.tile-rooster { background: #3f202b; }
+.tile-cat { background: #34245c; }
+.tile-peach { background: #422134; }
 
 .tile-label {
   font-size: 10.5px;
@@ -127,9 +128,9 @@ h1 {
   vertical-align: middle;
   padding: 3px 9px;
   border-radius: 10px;
-  background: #ede9fe;
-  border: 2px solid var(--border);
-  color: #4c1d95;
+  background: #31295c;
+  border: 2px solid var(--card-ring);
+  color: #fde047;
   margin-left: 4px;
 }
 
@@ -174,7 +175,7 @@ h1 {
 }
 
 .btn.primary:hover {
-  background: #6d28d9;
+  background: var(--accent-a-hover);
 }
 
 .btn.primary:active {
@@ -184,17 +185,18 @@ h1 {
 
 .btn.secondary {
   background: var(--surface-alt);
+  border-color: var(--card-ring);
   color: var(--ink);
-  box-shadow: 0 4px 0 var(--lip);
+  box-shadow: 0 4px 0 var(--border);
 }
 
 .btn.secondary:hover {
-  background: #fef08a;
+  background: #2c2554;
 }
 
 .btn.secondary:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--lip);
+  box-shadow: 0 1px 0 var(--border);
 }
 
 .notes {
@@ -203,8 +205,8 @@ h1 {
   padding: 14px 16px;
   border-radius: 18px;
   background: var(--surface-alt);
-  border: 2px solid var(--border);
-  box-shadow: 0 3px 0 var(--lip);
+  border: 2px solid var(--card-ring);
+  box-shadow: 0 3px 0 var(--border);
 }
 
 .notes h2 {

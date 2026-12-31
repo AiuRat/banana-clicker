@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
     private static final int MAX_WEB_FILE_BYTES = 1_048_576; // 1 MB per asset file
     private static final int MAX_APK_BYTES = 15_728_640; // 15 MB
     private static final long OTA_HEALTH_TIMEOUT_MS = 6_000L;
-    private static final String BUNDLED_WEB_VERSION = "2.1.0";
+    private static final String BUNDLED_WEB_VERSION = "2.1.1";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();
@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
             otaAllowedPrefix = Uri.fromFile(activeDir).toString() + "/";
 
             root = new FrameLayout(this);
-            root.setBackgroundColor(Color.parseColor("#FFF7D6"));
+            root.setBackgroundColor(Color.parseColor("#16122C"));
             setContentView(root);
 
             // Edge-to-edge AFTER setContentView so DecorView is ready (fixes CMF Phone 1 / Nothing OS)
@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private WebView createWebView() {
         WebView wv = new WebView(this);
-        wv.setBackgroundColor(Color.parseColor("#FFF7D6"));
+        wv.setBackgroundColor(Color.parseColor("#16122C"));
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         wv.setVerticalScrollBarEnabled(false);
         wv.setHorizontalScrollBarEnabled(false);
@@ -632,9 +632,9 @@ public class MainActivity extends Activity {
     private void showFallbackError(Throwable t) {
         try {
             ScrollView sv = new ScrollView(this);
-            sv.setBackgroundColor(Color.parseColor("#FFF7D6"));
+            sv.setBackgroundColor(Color.parseColor("#16122C"));
             TextView tv = new TextView(this);
-            tv.setTextColor(Color.parseColor("#1E1938"));
+            tv.setTextColor(Color.parseColor("#F8F6FF"));
             tv.setTextSize(13f);
             tv.setPadding(48, 96, 48, 96);
             tv.setGravity(Gravity.START);
@@ -667,9 +667,9 @@ public class MainActivity extends Activity {
                 window.setDecorFitsSystemWindows(false);
                 WindowInsetsController controller = window.getInsetsController();
                 if (controller != null) {
-                    int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    int barsMask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                             | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                    controller.setSystemBarsAppearance(lightBars, lightBars);
+                    controller.setSystemBarsAppearance(0, barsMask);
                 }
             } else {
                 View decor = window.getDecorView();
@@ -678,7 +678,6 @@ public class MainActivity extends Activity {
                             View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                                    | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                     );
                 }
             }
@@ -895,6 +894,35 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void installPendingApk() {
             mainHandler.post(() -> triggerInstallPendingApk());
+        }
+
+        @JavascriptInterface
+        public void setLightSystemBars(final boolean light) {
+            mainHandler.post(() -> {
+                try {
+                    Window window = getWindow();
+                    if (window == null) return;
+                    int bg = Color.parseColor(light ? "#FFF7D6" : "#16122C");
+                    if (webView != null) webView.setBackgroundColor(bg);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        WindowInsetsController controller = window.getInsetsController();
+                        if (controller != null) {
+                            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                            controller.setSystemBarsAppearance(light ? mask : 0, mask);
+                        }
+                    } else {
+                        View decor = window.getDecorView();
+                        if (decor != null) {
+                            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+                            if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                            decor.setSystemUiVisibility(flags);
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            });
         }
 
         @JavascriptInterface
