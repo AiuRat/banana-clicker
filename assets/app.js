@@ -1,119 +1,66 @@
 (() => {
   'use strict';
 
+  const D = window.CLICKER_DATA;
+  const {
+    HERO_SVGS, HEROES, BUILDINGS, UPGRADES,
+    HEAVENLY_UPGRADES, SEASONS, ACHIEVEMENTS, MILK_TIERS,
+  } = D;
+
   const SAVE_KEY = 'neon_banana_clicker_save_v1';
+  const WEB_VERSION = '2.0.0';
   const COST_MULT = 1.15;
+  const LUMP_GROW_SEC = 4 * 3600; // 1 star crystal every 4h (+ faster via prestige/events)
 
-  // ===================== DEFINITIONS =====================
-  const BUILDINGS = [
-    { id: 'cursor',   icon: '🖱️', name: 'Автокурсор',       desc: 'Сам кликает по банану',              baseCost: 15,            baseCps: 0.2 },
-    { id: 'monkey',   icon: '🐒', name: 'Обезьянка',        desc: 'Ловко срывает свежие бананы',        baseCost: 100,           baseCps: 1.5 },
-    { id: 'farm',     icon: '🌴', name: 'Пальмовая ферма',  desc: 'Выращивает неоновые связки',         baseCost: 1100,          baseCps: 12 },
-    { id: 'mine',     icon: '⛏️', name: 'Банановая шахта',  desc: 'Добывает кристаллы калия',           baseCost: 12000,         baseCps: 65 },
-    { id: 'factory',  icon: '🏭', name: 'Завод смузи',      desc: 'Массовый выпуск пюре 24/7',          baseCost: 130000,        baseCps: 360 },
-    { id: 'bank',     icon: '🏦', name: 'Банановый банк',   desc: 'Инвестирует бананы под проценты',    baseCost: 1400000,       baseCps: 1900 },
-    { id: 'temple',   icon: '⛩️', name: 'Храм калия',       desc: 'Молится богам спелости',             baseCost: 20000000,      baseCps: 9800 },
-    { id: 'wizard',   icon: '🔮', name: 'Башня алхимика',   desc: 'Превращает пыльцу в бананы',         baseCost: 330000000,     baseCps: 52000 },
-    { id: 'ship',     icon: '🚀', name: 'Космопорт',        desc: 'Возит урожай с банановой луны',      baseCost: 5100000000,    baseCps: 290000 },
-    { id: 'prism',    icon: '💎', name: 'Квантовый клон',   desc: 'Дублирует бананы из света',          baseCost: 75000000000,   baseCps: 1650000 },
-    { id: 'portal',   icon: '🌀', name: 'Портал измерений', desc: 'Тянет связки из соседних миров',     baseCost: 1000000000000, baseCps: 9600000 },
-    { id: 'timemach', icon: '⏳', name: 'Машина времени',   desc: 'Клонирует бананы из прошлого',       baseCost: 14000000000000,baseCps: 58000000 },
+  const HERO_IDS = new Set(HEROES.map(h => h.id));
+  const SEASON_IDS = new Set(SEASONS.map(s => s.id));
+  const BUILDING_IDS = new Set(BUILDINGS.map(b => b.id));
+  const UPGRADE_IDS = new Set(UPGRADES.map(u => u.id));
+  const HEAVENLY_IDS = new Set(HEAVENLY_UPGRADES.map(u => u.id));
+  const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(a => a.id));
+
+  const UPGRADE_CATS = [
+    { id: 'all',      label: 'Все' },
+    { id: 'click',    label: 'Клик' },
+    { id: 'building', label: 'Здания' },
+    { id: 'kitten',   label: 'Котята' },
+    { id: 'synergy',  label: 'Синергии' },
+    { id: 'event',    label: 'События' },
+    { id: 'global',   label: 'Бонусы' },
   ];
 
-  const UPGRADES = [
-    // Click upgrades
-    { id: 'click_1', icon: '👆', name: 'Неоновый палец',     desc: 'Клик ×2',                         cost: 100,          type: 'clickMult', mult: 2, req: s => s.stats.totalClicks >= 15 },
-    { id: 'click_2', icon: '⚡', name: 'Турбо-тап',          desc: 'Клик ×2',                         cost: 500,          type: 'clickMult', mult: 2, req: s => s.stats.totalClicks >= 50 },
-    { id: 'click_3', icon: '💫', name: 'Плазменный коготь',  desc: 'Клик ×2',                         cost: 10000,        type: 'clickMult', mult: 2, req: s => s.stats.totalClicks >= 150 },
-    { id: 'click_4', icon: '🌟', name: 'Сверхновый клик',    desc: 'Клик ×3',                         cost: 150000,       type: 'clickMult', mult: 3, req: s => s.stats.totalClicks >= 400 },
-    { id: 'click_cps_1', icon: '🧲', name: 'Синергия тапа',  desc: '+2% от БПК к каждому клику',      cost: 50000,        type: 'clickCps', add: 0.02, req: s => s.stats.totalEarned >= 10000 },
-    { id: 'click_cps_2', icon: '⚛️', name: 'Квантовый тап',  desc: '+4% от БПК к каждому клику',      cost: 2500000,      type: 'clickCps', add: 0.04, req: s => s.stats.totalEarned >= 500000 },
-
-    // Crit upgrades
-    { id: 'crit_1', icon: '🎯', name: 'Меткий удар',         desc: 'Шанс крита +5% (×7 за клик)',     cost: 7500,         type: 'critChance', add: 0.05, req: s => s.stats.totalClicks >= 80 },
-    { id: 'crit_2', icon: '💥', name: 'Лазерный прицел',     desc: 'Шанс крита +5% (×7 за клик)',     cost: 450000,       type: 'critChance', add: 0.05, req: s => s.stats.totalCrits >= 10 },
-
-    // Golden Banana upgrades
-    { id: 'gold_1', icon: '✨', name: 'Золотая удача',       desc: 'Золотые бананы появляются чаще',  cost: 15000,        type: 'goldFreq', mult: 0.72, req: s => s.stats.goldenClicks >= 1 },
-    { id: 'gold_2', icon: '👑', name: 'Корона сияния',       desc: 'Эффекты золотых бананов +50% дольше', cost: 220000,   type: 'goldDur', mult: 1.5, req: s => s.stats.goldenClicks >= 4 },
-
-    // Global CpS
-    { id: 'global_1', icon: '🫐', name: 'Черничный сироп',   desc: 'Весь БПК +15%',                   cost: 25000,        type: 'globalMult', mult: 1.15, req: s => s.stats.totalEarned >= 8000 },
-    { id: 'global_2', icon: '🌌', name: 'Звёздная глазурь',  desc: 'Весь БПК +25%',                   cost: 1200000,      type: 'globalMult', mult: 1.25, req: s => s.stats.totalEarned >= 400000 },
-    { id: 'global_3', icon: '🪐', name: 'Галактический микс',desc: 'Весь БПК +40%',                   cost: 180000000,    type: 'globalMult', mult: 1.4, req: s => s.stats.totalEarned >= 50000000 },
-  ];
-
-  // Auto-generate building tier upgrades (×2 at 1, 10, 25 owned)
-  BUILDINGS.forEach((b) => {
-    [
-      { need: 1,  costMult: 10,   label: 'Улучшение I' },
-      { need: 10, costMult: 65,   label: 'Улучшение II' },
-      { need: 25, costMult: 420,  label: 'Улучшение III' },
-    ].forEach((tier, idx) => {
-      UPGRADES.push({
-        id: `bld_${b.id}_${idx + 1}`,
-        icon: b.icon,
-        name: `${b.name}: ${tier.label}`,
-        desc: `Доход «${b.name}» ×2`,
-        cost: Math.round(b.baseCost * tier.costMult),
-        type: 'bldMult',
-        buildingId: b.id,
-        mult: 2,
-        req: (s) => (s.buildings[b.id] || 0) >= tier.need,
-      });
-    });
-  });
-
-  const ACHIEVEMENTS = [
-    { id: 'a_click_1',   icon: '🍌', name: 'Первый укус',        desc: 'Кликни по банану 1 раз',        check: s => s.stats.totalClicks >= 1 },
-    { id: 'a_click_100', icon: '👆', name: 'Разогрев пальцев',   desc: '100 кликов',                    check: s => s.stats.totalClicks >= 100 },
-    { id: 'a_click_500', icon: '⚡', name: 'Молниеносный',       desc: '500 кликов',                    check: s => s.stats.totalClicks >= 500 },
-    { id: 'a_click_2k',  icon: '🔥', name: 'Тап-машина',         desc: '2 000 кликов',                  check: s => s.stats.totalClicks >= 2000 },
-    { id: 'a_earn_100',  icon: '💜', name: 'Первая сотня',       desc: 'Собери 100 бананов',            check: s => s.stats.totalEarned >= 100 },
-    { id: 'a_earn_10k',  icon: '💙', name: 'Банановый мешок',    desc: 'Собери 10 000 бананов',         check: s => s.stats.totalEarned >= 10000 },
-    { id: 'a_earn_1m',   icon: '💎', name: 'Миллионер',          desc: 'Собери 1 млн бананов',          check: s => s.stats.totalEarned >= 1e6 },
-    { id: 'a_earn_1b',   icon: '🌌', name: 'Миллиардер',         desc: 'Собери 1 млрд бананов',         check: s => s.stats.totalEarned >= 1e9 },
-    { id: 'a_earn_1t',   icon: '👑', name: 'Банановый бог',      desc: 'Собери 1 трлн бананов',         check: s => s.stats.totalEarned >= 1e12 },
-    { id: 'a_cps_10',    icon: '⏱️', name: 'Поток пошёл',        desc: 'Достигни 10 БПК',               check: (s, ctx) => ctx.cps >= 10 },
-    { id: 'a_cps_1k',    icon: '🚀', name: 'На всех парах',      desc: 'Достигни 1 000 БПК',            check: (s, ctx) => ctx.cps >= 1000 },
-    { id: 'a_cps_100k',  icon: '🌠', name: 'Гиперскорость',      desc: 'Достигни 100 000 БПК',          check: (s, ctx) => ctx.cps >= 100000 },
-    { id: 'a_cursor_10', icon: '🖱️', name: 'Армия курсоров',     desc: 'Купи 10 автокурсоров',          check: s => (s.buildings.cursor || 0) >= 10 },
-    { id: 'a_monkey_10', icon: '🐒', name: 'Стая обезьян',       desc: 'Найми 10 обезьянок',            check: s => (s.buildings.monkey || 0) >= 10 },
-    { id: 'a_farm_10',   icon: '🌴', name: 'Тропический рай',    desc: 'Построй 10 ферм',               check: s => (s.buildings.farm || 0) >= 10 },
-    { id: 'a_bld_50',    icon: '🏙️', name: 'Империя',            desc: 'Имей 50 зданий всего',          check: (s, ctx) => ctx.totalBuildings >= 50 },
-    { id: 'a_bld_150',   icon: '🌆', name: 'Мегаполис',          desc: 'Имей 150 зданий всего',         check: (s, ctx) => ctx.totalBuildings >= 150 },
-    { id: 'a_upg_5',     icon: '🧪', name: 'Прокачка',           desc: 'Купи 5 улучшений',              check: s => s.upgrades.length >= 5 },
-    { id: 'a_upg_15',    icon: '🧬', name: 'Кибер-апгрейд',      desc: 'Купи 15 улучшений',             check: s => s.upgrades.length >= 15 },
-    { id: 'a_gold_1',    icon: '✨', name: 'Золотая жила',       desc: 'Поймай 1 золотой банан',        check: s => s.stats.goldenClicks >= 1 },
-    { id: 'a_gold_10',   icon: '🌟', name: 'Ловец удачи',        desc: 'Поймай 10 золотых бананов',     check: s => s.stats.goldenClicks >= 10 },
-    { id: 'a_crit_10',   icon: '💥', name: 'Снайпер',            desc: 'Сделай 10 критических кликов',  check: s => s.stats.totalCrits >= 10 },
-    { id: 'a_combo',     icon: '🎸', name: 'В ритме неона',      desc: 'Доберись до комбо ×2.0',        check: (s, ctx) => ctx.combo >= 2.0 },
-    { id: 'a_prestige',  icon: '🪐', name: 'Перерождение',       desc: 'Соверши 1 вознесение',          check: s => s.stats.ascensions >= 1 },
-  ];
-
-  const NEWS = [
-    'Учёные подтвердили: фиолетово-голубые бананы на 400% вкуснее обычных.',
-    'На Pixel 8a и CMF Phone 1 зафиксирован рекорд скорости тапов!',
-    'Местная обезьянка освоила смартфон и уже купила третью ферму.',
-    'Курс банана на галактической бирже обновил исторический максимум.',
-    'Эксперты советуют: ловите золотые бананы, пока они не остыли!',
-    'Неоновая глазурь официально признана топливом будущего.',
-    'Секретный рецепт: клик + комбо + безумие = космический банан.',
-    'Астрономы обнаружили туманность в форме гигантского банана.',
-    'Внимание! Квантовые клоны начинают тапать быстрее хозяина.',
-    'Кто-то только что открыл портал прямо в фруктовый отдел.',
+  // Positive-only random events guide (displayed in Grimoire)
+  const EVENT_LIST = [
+    '🔥 Безумие: весь доход ×7 на 30 сек',
+    '⚡ Бум кликов: сила клика ×77 на 13 сек',
+    '🍀 Удача: мгновенно +20–35% запасов (только плюс!)',
+    '🏗️ Здание-звезда: случайное здание разгоняет весь доход',
+    '☄️ Цепочка комет: серия из 5–7 бонусных сфер подряд',
+    '🎉 Фестиваль: одновременно ×5 доход и ×15 клик',
+    '🚀 Мега-полёт: сила клика ×222 на 8 сек (редкое)',
+    '🏷️ Скидка 20%: все здания дешевле на 20 сек',
+    '🌠 Дождь тапов: каждый 5-й клик даёт волну ×4',
+    '💠 Звёздный кристалл: +1 кристалл уровня (очень редкое)',
   ];
 
   // ===================== STATE =====================
   function defaultState() {
     return {
-      version: 1,
+      version: 2,
+      heroId: 'banana',
+      season: 'cosmic',
       farmName: 'Неоновая ферма',
       bananas: 0,
       heavenlyChips: 0,
+      spentHeavenlyChips: 0,
+      heavenlyUpgrades: [],
+      sugarLumps: 1, // gift 1 starter crystal so players can try building leveling right away
+      lumpProgress: 0,
+      buildingLevels: {},
       buildings: {},
       upgrades: [],
       achievements: [],
+      mana: 35,
       settings: {
         sound: true,
         haptics: true,
@@ -122,6 +69,10 @@
         totalClicks: 0,
         totalCrits: 0,
         goldenClicks: 0,
+        flyClicks: 0,
+        spellsCast: 0,
+        maxCombo: 1.0,
+        heroesUsed: ['banana'],
         totalEarned: 0,
         lifetimeEarned: 0,
         ascensions: 0,
@@ -134,15 +85,40 @@
   let state = defaultState();
   let activeTab = null;
   let buyMode = '1'; // '1' | '10' | 'max'
+  let upgFilter = 'all';
+
   let combo = 1.0;
   let comboTimer = 0;
+
+  // Active strictly-positive buffs
   let frenzyMult = 1;
   let frenzyEnd = 0;
   let clickBuffMult = 1;
   let clickBuffEnd = 0;
+  let bldBuffName = '';
+  let bldBuffBonus = 0;
+  let bldBuffEnd = 0;
+  let discountEnd = 0;
+  let rainTapEnd = 0;
+  let rainTapCounter = 0;
+
+  // Golden orb & chain storm
   let goldenActive = false;
   let goldenTimeout = null;
-  let nextGoldenTimer = 28;
+  let goldenIsChain = false;
+  let goldenIsRare = false;
+  let chainRemaining = 0;
+  let chainStep = 0;
+  let nextGoldenTimer = 24;
+
+  // Flying mini-event (Reindeer-style)
+  let flyingActive = false;
+  let flyingX = -70;
+  let flyingY = 120;
+  let flyingPhase = 0;
+  let nextFlyingTimer = 46;
+
+  // Loop / UI state
   let newsIndex = 0;
   let saveAccum = 0;
   let uiAccum = 0;
@@ -154,11 +130,11 @@
   let newsIntervalId = null;
   let particleCount = 0;
   const MAX_PARTICLES = 36;
-  const MAX_IMPORT_CHARS = 100000;
-  const BUILDING_IDS = new Set(BUILDINGS.map(b => b.id));
-  const UPGRADE_IDS = new Set(UPGRADES.map(u => u.id));
-  const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(a => a.id));
+  const MAX_IMPORT_CHARS = 120000;
 
+  let otaReadyInfo = null; // { kind: 'web'|'apk', version: string }
+
+  // ===================== SAFE HELPERS =====================
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -199,13 +175,26 @@
       for (const id of BUILDING_IDS) {
         const count = parsed.buildings[id];
         if (typeof count === 'number' && Number.isFinite(count) && count >= 0) {
-          cleanBuildings[id] = Math.min(10000, Math.floor(count));
+          cleanBuildings[id] = Math.min(20000, Math.floor(count));
+        }
+      }
+    }
+
+    const cleanLevels = {};
+    if (parsed.buildingLevels && typeof parsed.buildingLevels === 'object') {
+      for (const id of BUILDING_IDS) {
+        const lv = parsed.buildingLevels[id];
+        if (typeof lv === 'number' && Number.isFinite(lv) && lv >= 0) {
+          cleanLevels[id] = Math.min(100, Math.floor(lv));
         }
       }
     }
 
     const cleanUpgrades = Array.isArray(parsed.upgrades)
       ? Array.from(new Set(parsed.upgrades.filter(id => typeof id === 'string' && UPGRADE_IDS.has(id))))
+      : [];
+    const cleanHeavenly = Array.isArray(parsed.heavenlyUpgrades)
+      ? Array.from(new Set(parsed.heavenlyUpgrades.filter(id => typeof id === 'string' && HEAVENLY_IDS.has(id))))
       : [];
     const cleanAchievements = Array.isArray(parsed.achievements)
       ? Array.from(new Set(parsed.achievements.filter(id => typeof id === 'string' && ACHIEVEMENT_IDS.has(id))))
@@ -214,15 +203,31 @@
     const ps = (parsed.settings && typeof parsed.settings === 'object') ? parsed.settings : {};
     const pst = (parsed.stats && typeof parsed.stats === 'object') ? parsed.stats : {};
     const rawName = typeof parsed.farmName === 'string' ? parsed.farmName.trim().slice(0, 24) : '';
+    const heroId = (typeof parsed.heroId === 'string' && HERO_IDS.has(parsed.heroId)) ? parsed.heroId : 'banana';
+    const season = (typeof parsed.season === 'string' && SEASON_IDS.has(parsed.season)) ? parsed.season : 'cosmic';
+    const rawHeroesUsed = Array.isArray(pst.heroesUsed)
+      ? pst.heroesUsed.filter(id => typeof id === 'string' && HERO_IDS.has(id))
+      : [];
+    const heroesUsed = Array.from(new Set([heroId, ...rawHeroesUsed]));
+
+    const isV1 = !parsed.version || parsed.version < 2;
 
     return {
-      version: 1,
+      version: 2,
+      heroId,
+      season,
       farmName: rawName || def.farmName,
       bananas: safeNonNegNumber(parsed.bananas, 0),
       heavenlyChips: Math.floor(safeNonNegNumber(parsed.heavenlyChips, 0)),
+      spentHeavenlyChips: Math.floor(safeNonNegNumber(parsed.spentHeavenlyChips, 0)),
+      heavenlyUpgrades: cleanHeavenly,
+      sugarLumps: isV1 ? 1 : Math.floor(safeNonNegNumber(parsed.sugarLumps, 0)),
+      lumpProgress: safeNonNegNumber(parsed.lumpProgress, 0),
+      buildingLevels: cleanLevels,
       buildings: cleanBuildings,
       upgrades: cleanUpgrades,
       achievements: cleanAchievements,
+      mana: safeNonNegNumber(parsed.mana, def.mana),
       settings: {
         sound: typeof ps.sound === 'boolean' ? ps.sound : def.settings.sound,
         haptics: typeof ps.haptics === 'boolean' ? ps.haptics : def.settings.haptics,
@@ -231,6 +236,10 @@
         totalClicks: Math.floor(safeNonNegNumber(pst.totalClicks, 0)),
         totalCrits: Math.floor(safeNonNegNumber(pst.totalCrits, 0)),
         goldenClicks: Math.floor(safeNonNegNumber(pst.goldenClicks, 0)),
+        flyClicks: Math.floor(safeNonNegNumber(pst.flyClicks, 0)),
+        spellsCast: Math.floor(safeNonNegNumber(pst.spellsCast, 0)),
+        maxCombo: Math.max(1.0, Math.min(4.0, safeNonNegNumber(pst.maxCombo, 1.0))),
+        heroesUsed,
         totalEarned: safeNonNegNumber(pst.totalEarned, 0),
         lifetimeEarned: safeNonNegNumber(pst.lifetimeEarned, 0),
         ascensions: Math.floor(safeNonNegNumber(pst.ascensions, 0)),
@@ -238,6 +247,14 @@
       },
       lastSavedAt: safeNonNegNumber(parsed.lastSavedAt, Date.now()),
     };
+  }
+
+  function getHero() {
+    return HEROES.find(h => h.id === state.heroId) || HEROES[0];
+  }
+
+  function getSeason() {
+    return SEASONS.find(s => s.id === state.season) || SEASONS[0];
   }
 
   // ===================== AUDIO =====================
@@ -254,7 +271,7 @@
     return audioCtx;
   }
 
-  function playTone(freq, dur, type = 'sine', gainVal = 0.06, slideTo = null) {
+  function playTone(freq, dur, type = 'sine', gainVal = 0.055, slideTo = null) {
     const ctx = getAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -272,39 +289,45 @@
   }
 
   function sfxClick(isCrit) {
+    const hero = getHero();
     if (isCrit) {
-      playTone(580, 0.14, 'triangle', 0.09, 1080);
-      setTimeout(() => playTone(880, 0.16, 'sine', 0.07, 1320), 40);
+      playTone(580, 0.14, 'triangle', 0.085, 1120);
+      setTimeout(() => playTone(880, 0.15, 'sine', 0.065, 1340), 40);
+      return;
+    }
+    const base = hero.sfx.base + Math.min(240, (combo - 1) * 140) + (Math.random() * 26 - 13);
+    if (hero.id === 'rooster') {
+      playTone(base, 0.065, 'triangle', 0.055, base * 1.65);
+    } else if (hero.id === 'cat') {
+      playTone(base, 0.09, 'sine', 0.055, base * 1.24);
+    } else if (hero.id === 'peach') {
+      playTone(base, 0.08, 'sine', 0.06, base * 1.55);
     } else {
-      const pitch = 290 + Math.min(240, (combo - 1) * 160) + (Math.random() * 28 - 14);
-      playTone(pitch, 0.075, 'triangle', 0.06, pitch * 1.45);
+      playTone(base, 0.075, 'triangle', 0.06, base * 1.45);
     }
   }
 
   function sfxBuy() {
-    playTone(440, 0.09, 'sine', 0.07, 660);
-    setTimeout(() => playTone(660, 0.12, 'sine', 0.06, 880), 45);
+    playTone(440, 0.085, 'sine', 0.065, 660);
+    setTimeout(() => playTone(660, 0.11, 'sine', 0.055, 880), 45);
   }
 
   function sfxGolden() {
     [523, 659, 784, 1046].forEach((f, i) => {
-      setTimeout(() => playTone(f, 0.2, 'triangle', 0.08, f * 1.05), i * 55);
+      setTimeout(() => playTone(f, 0.18, 'triangle', 0.075, f * 1.04), i * 50);
     });
   }
 
   function sfxAchieve() {
     [392, 523, 659, 784].forEach((f, i) => {
-      setTimeout(() => playTone(f, 0.18, 'sine', 0.065), i * 65);
+      setTimeout(() => playTone(f, 0.16, 'sine', 0.06), i * 60);
     });
   }
 
   function haptic(ms = 12) {
     if (!state.settings.haptics) return;
     if (window.BananaNative && typeof window.BananaNative.vibrate === 'function') {
-      try {
-        window.BananaNative.vibrate(ms);
-        return;
-      } catch (_) {}
+      try { window.BananaNative.vibrate(ms); return; } catch (_) {}
     }
     if (navigator.vibrate) {
       try { navigator.vibrate(ms); } catch (_) {}
@@ -312,10 +335,10 @@
   }
 
   // ===================== NUMBER FORMATTING =====================
-  const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'];
+  const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
   function fmt(n) {
     if (!Number.isFinite(n)) return '∞';
-    if (n < 0) return '-' + fmt(-n);
+    if (n < 0) return '0'; // strictly non-negative display
     if (n < 1000) {
       return n < 10 && n % 1 !== 0 ? n.toFixed(1) : Math.floor(n).toLocaleString('ru-RU');
     }
@@ -327,55 +350,174 @@
     return n.toExponential(2);
   }
 
+  function fmtInt(n) {
+    if (!Number.isFinite(n)) return '∞';
+    if (n < 1000) return Math.floor(Math.max(0, n)).toLocaleString('ru-RU');
+    return fmt(n);
+  }
+
+  function fmtDuration(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (h > 0) return `${h}ч ${m}м`;
+    if (m > 0) return `${m}м ${rem}с`;
+    return `${rem}с`;
+  }
+
   // ===================== ECONOMY CALCULATIONS =====================
-  function hasUpgrade(id) {
-    return state.upgrades.includes(id);
+  function hasUpgrade(id) { return state.upgrades.includes(id); }
+  function hasHeavenly(id) { return state.heavenlyUpgrades.includes(id); }
+
+  function getTotalPrestigeChips() {
+    return state.heavenlyChips + state.spentHeavenlyChips;
+  }
+
+  function getNonCursorBuildings() {
+    let sum = 0;
+    for (const b of BUILDINGS) {
+      if (b.id !== 'cursor') sum += (state.buildings[b.id] || 0);
+    }
+    return sum;
+  }
+
+  function getTotalBuildings() {
+    let sum = 0;
+    for (const b of BUILDINGS) sum += (state.buildings[b.id] || 0);
+    return sum;
+  }
+
+  function getFingersBonus() {
+    let perBld = 0;
+    for (const u of UPGRADES) {
+      if (u.type === 'fingers' && hasUpgrade(u.id)) perBld += u.add;
+    }
+    return perBld * getNonCursorBuildings();
+  }
+
+  function getMaxMana() {
+    let m = 100 + Math.floor(Math.sqrt(state.buildings.wizard || 0) * 6);
+    for (const u of UPGRADES) {
+      if (u.type === 'manaMax' && hasUpgrade(u.id)) m += u.add;
+    }
+    return m;
+  }
+
+  function getManaRegenPerSec() {
+    let r = 0.75 + (state.buildings.wizard || 0) * 0.05;
+    for (const u of UPGRADES) {
+      if (u.type === 'manaRegen' && hasUpgrade(u.id)) r *= u.mult;
+    }
+    return r;
+  }
+
+  function getComboCap() {
+    let cap = 2.5;
+    for (const u of UPGRADES) {
+      if (u.type === 'comboCap' && hasUpgrade(u.id)) cap = Math.max(cap, u.set);
+    }
+    return cap;
+  }
+
+  function getComboMaxTimer() {
+    return hasHeavenly('hv_combo') ? 3.8 : 2.4;
+  }
+
+  function getMilkFactor() {
+    const hero = getHero();
+    const perAch = hasHeavenly('hv_milk') ? 0.03 : 0.02;
+    let milk = state.achievements.length * perAch;
+    if (hero.perkType === 'milkBonus') milk *= (1 + hero.perkValue);
+    return milk;
   }
 
   function getBuildingMult(id) {
     let m = 1;
     for (const u of UPGRADES) {
-      if (u.type === 'bldMult' && u.buildingId === id && hasUpgrade(u.id)) {
-        m *= u.mult;
+      if (u.type === 'bldMult' && u.buildingId === id && hasUpgrade(u.id)) m *= u.mult;
+      if (u.type === 'synergy' && hasUpgrade(u.id)) {
+        if (u.a === id) m *= 1 + (state.buildings[u.b] || 0) * u.pctA;
+        if (u.b === id) m *= 1 + (state.buildings[u.a] || 0) * u.pctB;
       }
     }
+    const level = state.buildingLevels[id] || 0;
+    if (level > 0) m *= 1 + level * 0.10;
     return m;
   }
 
   function getGlobalMult() {
-    let m = 1;
-    // Milk bonus from achievements (+2% each)
-    m *= 1 + state.achievements.length * 0.02;
-    // Heavenly chips bonus (+10% each)
-    m *= 1 + state.heavenlyChips * 0.1;
-    // Global upgrades
+    const hero = getHero();
+    const milk = getMilkFactor();
+    let m = 1 + milk;
+
+    // Cookie Clicker Kittens: multiplicative scaling from milk!
+    for (const u of UPGRADES) {
+      if (u.type === 'kitten' && hasUpgrade(u.id)) {
+        m *= 1 + milk * u.factor * 2.4;
+      }
+    }
+
+    // Prestige chips bonus (spent + unspent total chips both count so spending never hurts CpS!)
+    m *= 1 + getTotalPrestigeChips() * 0.10;
+
+    // Unspent crystal baking bonus (+1% per crystal, capped at +100%)
+    m *= 1 + Math.min(100, state.sugarLumps) * 0.01;
+
+    // Hero passive perk (Banana: +10% global)
+    if (hero.perkType === 'globalBonus') m *= (1 + hero.perkValue);
+
+    // Heavenly surge
+    if (hasHeavenly('hv_surge')) m *= 2;
+
+    // Global treats
     for (const u of UPGRADES) {
       if (u.type === 'globalMult' && hasUpgrade(u.id)) m *= u.mult;
     }
-    // Active Frenzy buff
-    if (Date.now() < frenzyEnd) m *= frenzyMult;
+
+    // Active Frenzy & Building Special buffs
+    const now = Date.now();
+    if (now < frenzyEnd) m *= frenzyMult;
+    if (now < bldBuffEnd) m *= 1 + bldBuffBonus;
+
     return m;
+  }
+
+  function getBuildingUnitCps(b) {
+    let base = b.baseCps;
+    if (b.id === 'cursor') base += getFingersBonus() * 0.5;
+    return base * getBuildingMult(b.id) * getGlobalMult();
   }
 
   function getBuildingCps(b) {
     const owned = state.buildings[b.id] || 0;
-    return owned * b.baseCps * getBuildingMult(b.id) * getGlobalMult();
+    return owned * getBuildingUnitCps(b);
   }
 
   function getTotalCps() {
     let sum = 0;
-    for (const b of BUILDINGS) {
-      sum += getBuildingCps(b);
-    }
+    for (const b of BUILDINGS) sum += getBuildingCps(b);
     return sum;
   }
 
   function getCritChance() {
+    const hero = getHero();
     let chance = 0.05;
     for (const u of UPGRADES) {
       if (u.type === 'critChance' && hasUpgrade(u.id)) chance += u.add;
     }
-    return chance;
+    if (hero.perkType === 'critBonus') chance += hero.perkValue;
+    return Math.min(0.65, chance);
+  }
+
+  function getCritPower() {
+    const hero = getHero();
+    let pwr = 7;
+    for (const u of UPGRADES) {
+      if (u.type === 'critPower' && hasUpgrade(u.id)) pwr += u.add;
+    }
+    if (hero.perkType === 'critBonus') pwr *= 1.2;
+    return pwr;
   }
 
   function getClickPower() {
@@ -383,61 +525,91 @@
     for (const u of UPGRADES) {
       if (u.type === 'clickMult' && hasUpgrade(u.id)) base *= u.mult;
     }
+    if (hasHeavenly('hv_click')) base *= 2;
+
+    base += getFingersBonus();
+
     let cpsBonus = 0;
     for (const u of UPGRADES) {
       if (u.type === 'clickCps' && hasUpgrade(u.id)) cpsBonus += u.add;
     }
     base += getTotalCps() * cpsBonus;
-    base *= 1 + state.heavenlyChips * 0.05;
+    base *= 1 + getTotalPrestigeChips() * 0.05;
     base *= combo;
     if (Date.now() < clickBuffEnd) base *= clickBuffMult;
     return Math.max(1, base);
   }
 
+  function getDiscountMult() {
+    let m = 1;
+    if (hasHeavenly('hv_discount')) m *= 0.92;
+    if (Date.now() < discountEnd) m *= 0.80;
+    return m;
+  }
+
   function getSingleCost(b, count) {
-    return Math.ceil(b.baseCost * Math.pow(COST_MULT, count));
+    return Math.max(1, Math.ceil(b.baseCost * Math.pow(COST_MULT, count) * getDiscountMult()));
   }
 
   function getBulkCost(b, owned, qty) {
     if (qty <= 0) return { qty: 0, cost: 0 };
     const r = COST_MULT;
-    const first = b.baseCost * Math.pow(r, owned);
+    const first = b.baseCost * Math.pow(r, owned) * getDiscountMult();
     const total = first * ((Math.pow(r, qty) - 1) / (r - 1));
-    return { qty, cost: Math.ceil(total) };
+    return { qty, cost: Math.max(1, Math.ceil(total)) };
   }
 
   function getBuyPlan(b) {
     const owned = state.buildings[b.id] || 0;
     if (buyMode === '1') return getBulkCost(b, owned, 1);
     if (buyMode === '10') return getBulkCost(b, owned, 10);
-    // MAX
     const r = COST_MULT;
-    const first = b.baseCost * Math.pow(r, owned);
+    const first = b.baseCost * Math.pow(r, owned) * getDiscountMult();
     if (state.bananas < Math.ceil(first)) {
-      return { qty: 1, cost: Math.ceil(first), cantAfford: true };
+      return { qty: 1, cost: Math.max(1, Math.ceil(first)), cantAfford: true };
     }
     const maxQty = Math.floor(Math.log((state.bananas * (r - 1)) / first + 1) / Math.log(r));
-    const safeQty = Math.max(1, maxQty);
-    return getBulkCost(b, owned, safeQty);
-  }
-
-  function getTotalBuildings() {
-    return Object.values(state.buildings).reduce((a, b) => a + (b || 0), 0);
+    return getBulkCost(b, owned, Math.max(1, maxQty));
   }
 
   function getPendingHeavenlyChips() {
     const totalLife = Math.max(state.stats.lifetimeEarned, state.stats.totalEarned);
     const possible = Math.floor(Math.cbrt(totalLife / 1000000));
-    return Math.max(0, possible - state.heavenlyChips);
+    return Math.max(0, possible - getTotalPrestigeChips());
+  }
+
+  function getGoldFreqMult() {
+    const hero = getHero();
+    let m = 1;
+    for (const u of UPGRADES) {
+      if (u.type === 'goldFreq' && hasUpgrade(u.id)) m *= u.mult;
+    }
+    if (hasHeavenly('hv_luck')) m *= 0.80;
+    if (hero.perkType === 'goldBonus') m *= (1 - hero.perkValue);
+    return Math.max(0.32, m);
+  }
+
+  function getGoldDurMult() {
+    let m = 1;
+    for (const u of UPGRADES) {
+      if (u.type === 'goldDur' && hasUpgrade(u.id)) m *= u.mult;
+    }
+    return m;
   }
 
   // ===================== DOM REFS =====================
   const $ = (id) => document.getElementById(id);
   const el = {
-    app: $('app'),
+    body: document.body,
     arena: $('arena'),
-    farmNameBtn: $('farmNameBtn'),
-    farmNameText: $('farmNameText'),
+    heroSwitchBtn: $('heroSwitchBtn'),
+    heroSwitchIcon: $('heroSwitchIcon'),
+    heroSwitchName: $('heroSwitchName'),
+    heroSwitchPerk: $('heroSwitchPerk'),
+    heroSvgHost: $('heroSvgHost'),
+    heroUnitLabel: $('heroUnitLabel'),
+    lumpBtn: $('lumpBtn'),
+    lumpCount: $('lumpCount'),
     soundBtn: $('soundBtn'),
     soundIconOn: $('soundIconOn'),
     soundIconOff: $('soundIconOff'),
@@ -452,16 +624,26 @@
     bananaBtn: $('bananaBtn'),
     fxLayer: $('fxLayer'),
     goldenBanana: $('goldenBanana'),
+    goldenEmoji: $('goldenEmoji'),
+    goldenBadge: $('goldenBadge'),
+    flyingEvent: $('flyingEvent'),
+    flyingEmoji: $('flyingEmoji'),
+    magicBtn: $('magicBtn'),
+    magicFabBar: $('magicFabBar'),
     comboPill: $('comboPill'),
     comboText: $('comboText'),
     comboBarFill: $('comboBarFill'),
+    otaBanner: $('otaBanner'),
+    otaBannerText: $('otaBannerText'),
     nextUpgradeStrip: $('nextUpgradeStrip'),
     quickStripText: $('quickStripText'),
     quickStripBtn: $('quickStripBtn'),
     drawer: $('drawer'),
     drawerTitle: $('drawerTitle'),
+    drawerSubBar: $('drawerSubBar'),
     drawerBody: $('drawerBody'),
     buyModeGroup: $('buyModeGroup'),
+    buyAllUpgBtn: $('buyAllUpgBtn'),
     drawerCloseBtn: $('drawerCloseBtn'),
     badgeBuildings: $('badgeBuildings'),
     badgeUpgrades: $('badgeUpgrades'),
@@ -475,6 +657,75 @@
     starsCanvas: $('starsCanvas'),
   };
 
+  // ===================== HERO THEME APPLY =====================
+  function applyHeroTheme() {
+    const hero = getHero();
+    el.body.dataset.hero = hero.id;
+    const root = document.documentElement.style;
+    root.setProperty('--bg-1', hero.theme.bg1);
+    root.setProperty('--bg-2', hero.theme.bg2);
+    root.setProperty('--bg-3', hero.theme.bg3);
+    root.setProperty('--accent-a', hero.theme.accentA);
+    root.setProperty('--accent-b', hero.theme.accentB);
+    root.setProperty('--accent-c', hero.theme.accentC);
+    root.setProperty('--halo-1', hero.theme.halo);
+    root.setProperty('--halo-2', hero.theme.halo2);
+    root.setProperty('--count-grad', hero.theme.countGrad);
+
+    el.heroSwitchIcon.textContent = hero.icon;
+    el.heroSwitchName.textContent = hero.name;
+    el.heroSwitchPerk.textContent = hero.perkTitle.replace('ко всему доходу', 'доход').replace('сильнее бонус молока (ачивок)', 'молоко').replace('чаще золотые и редкие события', 'события').replace('шанс крита и +20% сила крита', 'крит');
+    el.heroUnitLabel.textContent = hero.unit;
+    el.heroSvgHost.innerHTML = HERO_SVGS[hero.id] || HERO_SVGS.banana;
+    el.bananaBtn.setAttribute('aria-label', `Кликнуть: ${hero.name}`);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', hero.theme.bg1);
+  }
+
+  function selectHero(id) {
+    if (!HERO_IDS.has(id) || state.heroId === id) {
+      closeModal();
+      return;
+    }
+    state.heroId = id;
+    if (!state.stats.heroesUsed.includes(id)) state.stats.heroesUsed.push(id);
+    applyHeroTheme();
+    updateMilkLevel();
+    sfxBuy();
+    haptic(20);
+    const hero = getHero();
+    newsIndex = 0;
+    el.newsTicker.textContent = hero.news[0];
+    showToast(`Герой: ${hero.name} (${hero.perkTitle})`, hero.icon, true);
+    checkAchievements();
+    saveGame();
+    renderCounters();
+    if (activeTab) renderDrawerContent();
+    closeModal();
+  }
+
+  function openHeroPicker() {
+    const cards = HEROES.map(h => `
+      <button type="button" class="hero-option ${h.id === state.heroId ? 'active' : ''}" data-pick-hero="${h.id}">
+        <div class="hero-option-svg">${HERO_SVGS[h.id]}</div>
+        <div class="hero-option-name">${h.icon} ${h.name}</div>
+        <div class="hero-option-perk">${escapeHtml(h.perkTitle)}</div>
+      </button>
+    `).join('');
+
+    showModal(
+      'Выбор героя',
+      `<div style="font-size:12px;opacity:.85;">Весь прогресс, здания, апгрейды и ачивки сохраняются общими!</div>
+       <div class="hero-grid">${cards}</div>`,
+      [{ label: 'Закрыть', className: 'secondary-btn', onClick: closeModal }]
+    );
+
+    el.modalContent.querySelectorAll('[data-pick-hero]').forEach(btn => {
+      btn.addEventListener('click', () => selectHero(btn.dataset.pickHero));
+    });
+  }
+
   // ===================== STARFIELD CANVAS =====================
   function initStars() {
     const canvas = el.starsCanvas;
@@ -486,13 +737,13 @@
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars = Array.from({ length: 58 }, () => ({
+      stars = Array.from({ length: 56 }, () => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
         r: Math.random() * 1.9 + 0.5,
-        a: Math.random() * 0.7 + 0.25,
-        sp: Math.random() * 0.015 + 0.005,
-        hue: Math.random() > 0.45 ? '196,181,253' : '125,211,252',
+        a: Math.random() * 0.7 + 0.24,
+        sp: Math.random() * 0.014 + 0.005,
+        hue: Math.random() > 0.45 ? '226,220,255' : '165,243,252',
       }));
     }
 
@@ -500,13 +751,10 @@
     window.addEventListener('resize', resize);
 
     let lastStarDraw = 0;
-    const STAR_FRAME_MS = 33; // Cap starfield at ~30 FPS to save battery on 90/120Hz screens
+    const STAR_FRAME_MS = 33; // ~30 FPS cap saves battery on 90/120Hz phones
 
     function draw(t) {
-      if (isPaused) {
-        starsRafId = null;
-        return;
-      }
+      if (isPaused) { starsRafId = null; return; }
       if (t - lastStarDraw >= STAR_FRAME_MS) {
         lastStarDraw = t;
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -546,18 +794,20 @@
     div.style.left = x + 'px';
     div.style.top = y + 'px';
     el.fxLayer.appendChild(div);
-    setTimeout(() => div.remove(), 560);
+    setTimeout(() => div.remove(), 540);
   }
 
-  function spawnParticles(x, y, count, emoji = '🍌') {
+  function spawnParticles(x, y, count, emoji) {
+    const hero = getHero();
+    const em = emoji || hero.particle;
     for (let i = 0; i < count; i++) {
       if (particleCount > MAX_PARTICLES) break;
       particleCount++;
       const p = document.createElement('div');
       p.className = 'mini-particle';
-      p.textContent = i % 3 === 0 ? '✨' : emoji;
+      p.textContent = i % 3 === 0 ? '✨' : em;
       const angle = Math.random() * Math.PI * 2;
-      const dist = 48 + Math.random() * 68;
+      const dist = 46 + Math.random() * 68;
       p.style.left = x + 'px';
       p.style.top = y + 'px';
       p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
@@ -567,7 +817,7 @@
       setTimeout(() => {
         p.remove();
         particleCount = Math.max(0, particleCount - 1);
-      }, 860);
+      }, 840);
     }
   }
 
@@ -589,28 +839,44 @@
   function showToast(text, icon = '✨', gold = false) {
     const t = document.createElement('div');
     t.className = 'toast' + (gold ? ' gold' : '');
-    t.innerHTML = `<span>${icon}</span><span>${text}</span>`;
+    t.innerHTML = `<span>${escapeHtml(icon)}</span><span>${escapeHtml(text)}</span>`;
     el.toastStack.appendChild(t);
     setTimeout(() => {
-      t.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      t.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
       t.style.opacity = '0';
       t.style.transform = 'translateY(-8px)';
-      setTimeout(() => t.remove(), 320);
+      setTimeout(() => t.remove(), 300);
     }, 2800);
   }
 
   // ===================== CLICK HANDLER =====================
-  function handleBananaTap(e) {
+  function handleHeroTap(e) {
+    const hero = getHero();
     const rect = el.arena.getBoundingClientRect();
     const cx = e.clientX != null ? e.clientX - rect.left : rect.width / 2;
     const cy = e.clientY != null ? e.clientY - rect.top : rect.height / 2;
 
-    // Combo update
-    combo = Math.min(2.5, +(combo + 0.08).toFixed(2));
-    comboTimer = 2.4;
+    const cap = getComboCap();
+    combo = Math.min(cap, +(combo + 0.08).toFixed(2));
+    comboTimer = getComboMaxTimer();
+    if (combo > state.stats.maxCombo) state.stats.maxCombo = combo;
+
+    // Slight mana charge on active tapping
+    state.mana = Math.min(getMaxMana(), state.mana + 0.35);
 
     const isCrit = Math.random() < getCritChance();
-    const gain = getClickPower() * (isCrit ? 7 : 1);
+    let gain = getClickPower() * (isCrit ? getCritPower() : 1);
+
+    // Rain Tap positive event: every 5th tap gets ×4 wave!
+    let isRain = false;
+    if (Date.now() < rainTapEnd) {
+      rainTapCounter++;
+      if (rainTapCounter >= 5) {
+        rainTapCounter = 0;
+        gain *= 4;
+        isRain = true;
+      }
+    }
 
     state.bananas += gain;
     state.stats.totalEarned += gain;
@@ -618,7 +884,6 @@
     state.stats.totalClicks += 1;
     if (isCrit) state.stats.totalCrits += 1;
 
-    // Visual punch
     el.bananaBtn.classList.remove('pop');
     void el.bananaBtn.offsetWidth;
     el.bananaBtn.classList.add('pop');
@@ -627,75 +892,331 @@
     setTimeout(() => el.bananaCount.classList.remove('bump'), 80);
 
     spawnRipple(cx, cy);
-    spawnFloatText(cx + (Math.random() * 26 - 13), cy - 20, isCrit ? `КРИТ! +${fmt(gain)}` : `+${fmt(gain)}`, isCrit);
-    spawnParticles(cx, cy, isCrit ? 6 : 2, isCrit ? '💫' : '🍌');
+    const label = isRain
+      ? `ВОЛНА! +${fmt(gain)}`
+      : isCrit
+        ? `КРИТ! +${fmt(gain)}`
+        : `+${fmt(gain)}`;
+    spawnFloatText(cx + (Math.random() * 24 - 12), cy - 20, label, isCrit || isRain);
+    spawnParticles(cx, cy, (isCrit || isRain) ? 6 : 2, (isCrit || isRain) ? hero.critParticle : hero.particle);
 
-    sfxClick(isCrit);
-    haptic(isCrit ? 28 : 10);
+    sfxClick(isCrit || isRain);
+    haptic((isCrit || isRain) ? 26 : 10);
 
     checkAchievements();
     renderCounters();
   }
 
-  // ===================== GOLDEN BANANA =====================
-  function scheduleNextGolden() {
-    const freqMult = hasUpgrade('gold_1') ? 0.72 : 1;
-    nextGoldenTimer = (30 + Math.random() * 35) * freqMult;
+  // ===================== POSITIVE RANDOM EVENTS =====================
+  function scheduleNextGolden(fast = false) {
+    if (fast) {
+      nextGoldenTimer = 0.85;
+      return;
+    }
+    const freqMult = getGoldFreqMult();
+    nextGoldenTimer = (26 + Math.random() * 30) * freqMult;
   }
 
-  function spawnGoldenBanana() {
+  function spawnGoldenOrb(opts = {}) {
     if (goldenActive) return;
     goldenActive = true;
+    goldenIsChain = !!opts.chain;
+    goldenIsRare = !goldenIsChain && Math.random() < (hasUpgrade('gold_4') ? 0.16 : 0.08);
+
     const rect = el.arena.getBoundingClientRect();
-    const pad = 44;
-    const x = pad + Math.random() * Math.max(40, rect.width - pad * 2 - 66);
-    const y = pad + Math.random() * Math.max(40, rect.height - pad * 2 - 66);
+    const pad = 42;
+    const x = pad + Math.random() * Math.max(40, rect.width - pad * 2 - 68);
+    const y = Math.max(54, pad + Math.random() * Math.max(40, rect.height - pad * 2 - 92));
     el.goldenBanana.style.left = x + 'px';
     el.goldenBanana.style.top = y + 'px';
+    el.goldenBanana.classList.toggle('chain', goldenIsChain);
+    el.goldenBanana.classList.toggle('rare', goldenIsRare);
+
+    const hero = getHero();
+    el.goldenEmoji.textContent = goldenIsChain ? '☄️' : goldenIsRare ? '🌈' : hero.icon;
+    el.goldenBadge.textContent = goldenIsChain ? String(chainStep + 1) : goldenIsRare ? '!' : '★';
     el.goldenBanana.classList.remove('hidden');
 
     clearTimeout(goldenTimeout);
+    const stayMs = goldenIsChain ? 6500 : 12000;
     goldenTimeout = setTimeout(() => {
       el.goldenBanana.classList.add('hidden');
       goldenActive = false;
+      if (goldenIsChain) {
+        chainRemaining = 0;
+        chainStep = 0;
+      }
       scheduleNextGolden();
-    }, 11000);
+    }, stayMs);
   }
 
-  function claimGoldenBanana(e) {
-    e.stopPropagation();
+  function addBonusPoints(amount) {
+    const safe = Math.max(0, Math.floor(amount));
+    if (safe <= 0) return 0;
+    state.bananas += safe;
+    state.stats.totalEarned += safe;
+    state.stats.lifetimeEarned += safe;
+    return safe;
+  }
+
+  function claimGoldenOrb(e) {
+    if (e) e.stopPropagation();
     if (!goldenActive) return;
     goldenActive = false;
     clearTimeout(goldenTimeout);
     el.goldenBanana.classList.add('hidden');
     state.stats.goldenClicks += 1;
 
-    const durMult = hasUpgrade('gold_2') ? 1.5 : 1;
     const rect = el.arena.getBoundingClientRect();
-    const roll = Math.random();
+    const durMult = getGoldDurMult();
+    const cps = getTotalCps();
 
-    if (roll < 0.36) {
+    // Chain Storm orb reward (strictly escalating bonus, no loss on miss!)
+    if (goldenIsChain) {
+      chainStep++;
+      const stepBonus = Math.max(150 * chainStep, Math.floor(cps * (25 + chainStep * 20) + 120));
+      const added = addBonusPoints(stepBonus);
+      showToast(`Комета #${chainStep}: +${fmt(added)}!`, '☄️', true);
+      spawnParticles(rect.width / 2, rect.height / 2, 7, '☄️');
+      sfxGolden();
+      haptic(30);
+      chainRemaining--;
+      if (chainRemaining > 0) {
+        setTimeout(() => { if (!isPaused) spawnGoldenOrb({ chain: true }); }, 480);
+      } else {
+        chainStep = 0;
+        scheduleNextGolden();
+      }
+      checkAchievements();
+      renderCounters();
+      return;
+    }
+
+    // Rare orb events (strictly mega-positive!)
+    if (goldenIsRare) {
+      const rareRoll = Math.random();
+      if (rareRoll < 0.35) {
+        state.sugarLumps += 1;
+        showToast('РЕДКОЕ СОБЫТИЕ! +1 звёздный кристалл 💠', '💠', true);
+      } else if (rareRoll < 0.7) {
+        clickBuffMult = 222;
+        clickBuffEnd = Date.now() + 8000 * durMult;
+        showToast(`МЕГА-ПОЛЁТ! Клик ×222 на ${Math.round(8 * durMult)} сек`, '🚀', true);
+      } else {
+        frenzyMult = 5;
+        frenzyEnd = Date.now() + 16000 * durMult;
+        clickBuffMult = 15;
+        clickBuffEnd = Date.now() + 16000 * durMult;
+        showToast(`ФЕСТИВАЛЬ! Доход ×5 + Клик ×15 на ${Math.round(16 * durMult)} сек`, '🎉', true);
+      }
+      spawnParticles(rect.width / 2, rect.height / 2, 14, '🌈');
+      sfxGolden();
+      haptic(48);
+      scheduleNextGolden();
+      checkAchievements();
+      renderCounters();
+      return;
+    }
+
+    // Standard golden orb: 7 distinct positive-only events!
+    const roll = Math.random();
+    if (roll < 0.24) {
       frenzyMult = 7;
       frenzyEnd = Date.now() + 30000 * durMult;
-      showToast(`БЕЗУМИЕ! Весь БПК ×7 на ${Math.round(30 * durMult)} сек`, '🔥', true);
-    } else if (roll < 0.68) {
+      showToast(`БЕЗУМИЕ! Весь доход ×7 на ${Math.round(30 * durMult)} сек`, '🔥', true);
+    } else if (roll < 0.44) {
       clickBuffMult = 77;
       clickBuffEnd = Date.now() + 13000 * durMult;
-      showToast(`БУМ КЛИКОВ! Сила клика ×77 на ${Math.round(13 * durMult)} сек`, '⚡', true);
+      showToast(`БУМ КЛИКОВ! Клик ×77 на ${Math.round(13 * durMult)} сек`, '⚡', true);
+    } else if (roll < 0.60) {
+      const pct = 0.20 + Math.random() * 0.15;
+      const bonus = addBonusPoints(Math.max(150, Math.max(state.bananas * pct, cps * 240)));
+      showToast(`УДАЧА! +${fmt(bonus)}!`, '🍀', true);
+    } else if (roll < 0.74) {
+      const ownedBlds = BUILDINGS.filter(b => (state.buildings[b.id] || 0) >= 1);
+      if (ownedBlds.length > 0) {
+        const pick = ownedBlds[Math.floor(Math.random() * ownedBlds.length)];
+        const count = state.buildings[pick.id] || 1;
+        bldBuffName = pick.name;
+        bldBuffBonus = Math.min(20, count * 0.12);
+        bldBuffEnd = Date.now() + 25000 * durMult;
+        showToast(`${pick.icon} ${pick.name}: +${Math.round(bldBuffBonus * 100)}% ко всему доходу!`, pick.icon, true);
+      } else {
+        const bonus = addBonusPoints(300 + cps * 180);
+        showToast(`УДАЧА! +${fmt(bonus)}!`, '🍀', true);
+      }
+    } else if (roll < 0.84) {
+      discountEnd = Date.now() + 20000 * durMult;
+      showToast(`СКИДКА -20% на все здания (${Math.round(20 * durMult)} сек)!`, '🏷️', true);
+    } else if (roll < 0.92) {
+      rainTapEnd = Date.now() + 15000 * durMult;
+      rainTapCounter = 0;
+      showToast(`ДОЖДЬ ТАПОВ! Каждый 5-й клик ×4 (${Math.round(15 * durMult)} сек)`, '🌠', true);
     } else {
-      const bonus = Math.max(100, Math.floor(Math.min(state.bananas * 0.15 + 150, getTotalCps() * 900 + 250)));
-      state.bananas += bonus;
-      state.stats.totalEarned += bonus;
-      state.stats.lifetimeEarned += bonus;
-      showToast(`УДАЧА! +${fmt(bonus)} бананов!`, '🍀', true);
+      chainRemaining = 5 + Math.floor(Math.random() * 3); // 5..7 orbs
+      chainStep = 0;
+      showToast(`ЦЕПОЧКА КОМЕТ! Лови ${chainRemaining} сфер подряд!`, '☄️', true);
+      setTimeout(() => { if (!isPaused) spawnGoldenOrb({ chain: true }); }, 400);
     }
 
     spawnParticles(rect.width / 2, rect.height / 2, 10, '✨');
     sfxGolden();
-    haptic(40);
-    scheduleNextGolden();
+    haptic(38);
+    if (chainRemaining <= 0) scheduleNextGolden();
     checkAchievements();
     renderCounters();
+  }
+
+  // ===================== FLYING MINI-EVENT (Reindeer-style) =====================
+  function scheduleNextFlying() {
+    nextFlyingTimer = 45 + Math.random() * 45;
+  }
+
+  function spawnFlyingEvent() {
+    if (flyingActive) return;
+    flyingActive = true;
+    const rect = el.arena.getBoundingClientRect();
+    flyingX = -62;
+    flyingY = 70 + Math.random() * Math.max(80, rect.height - 210);
+    flyingPhase = Math.random() * Math.PI * 2;
+    el.flyingEmoji.textContent = getSeason().flyIcon;
+    el.flyingEvent.style.top = '0px';
+    el.flyingEvent.style.left = '0px';
+    el.flyingEvent.classList.remove('hidden');
+  }
+
+  function claimFlyingEvent(e) {
+    if (e) e.stopPropagation();
+    if (!flyingActive) return;
+    flyingActive = false;
+    el.flyingEvent.classList.add('hidden');
+    state.stats.flyClicks = (state.stats.flyClicks || 0) + 1;
+
+    const bonus = addBonusPoints(Math.max(120, getTotalCps() * 90 + getClickPower() * 25));
+    const now = Date.now();
+    let extra = '';
+    if (now < frenzyEnd) { frenzyEnd += 5000; extra = ' · Безумие +5с'; }
+    else if (now < clickBuffEnd) { clickBuffEnd += 5000; extra = ' · Клик-бум +5с'; }
+
+    showToast(`${getSeason().flyIcon} Поймано! +${fmt(bonus)}${extra}`, getSeason().flyIcon, true);
+    sfxGolden();
+    haptic(32);
+    scheduleNextFlying();
+    checkAchievements();
+    renderCounters();
+  }
+
+  // ===================== MINI GRIMOIRE (Magic — positive only!) =====================
+  function openGrimoire() {
+    const maxMana = getMaxMana();
+    const mana = Math.floor(state.mana);
+    const pct = Math.min(100, Math.round((mana / maxMana) * 100));
+
+    const seasonBtns = SEASONS.map(s => `
+      <button type="button" class="season-btn ${s.id === state.season ? 'active' : ''}" data-season="${s.id}">
+        <span>${s.icon}</span>
+        <span>${s.name}</span>
+      </button>
+    `).join('');
+
+    const html = `
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px;">
+        <span>Мана: ${mana} / ${maxMana}</span>
+        <span style="color:#67e8f9;">+${getManaRegenPerSec().toFixed(1)}/с</span>
+      </div>
+      <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <button type="button" class="spell-card" data-spell="fate" ${mana < 35 || goldenActive ? 'disabled' : ''}>
+        <div>
+          <div class="spell-title">✨ Призыв удачи</div>
+          <div class="spell-desc">Мгновенно создаёт золотое событие на арене</div>
+        </div>
+        <span class="spell-cost">35 маны</span>
+      </button>
+
+      <button type="button" class="spell-card" data-spell="rain" ${mana < 20 ? 'disabled' : ''}>
+        <div>
+          <div class="spell-title">💎 Ливень искр</div>
+          <div class="spell-desc">Сразу даёт +35 сек дохода (работает с ×7!)</div>
+        </div>
+        <span class="spell-cost">20 маны</span>
+      </button>
+
+      <button type="button" class="spell-card" data-spell="chrono" ${mana < 55 ? 'disabled' : ''}>
+        <div>
+          <div class="spell-title">⏳ Всплеск времени</div>
+          <div class="spell-desc">+20% к созреванию кристалла и скидка -20% на 15с</div>
+        </div>
+        <span class="spell-cost">55 маны</span>
+      </button>
+
+      <div class="section-label">Сезон (летающий бонус)</div>
+      <div class="season-grid">${seasonBtns}</div>
+
+      <div class="section-label">Все случайные события (только в плюс)</div>
+      <div style="font-size:11.5px;line-height:1.5;color:var(--text-dim);">
+        ${EVENT_LIST.map(x => `<div>• ${escapeHtml(x)}</div>`).join('')}
+      </div>
+    `;
+
+    showModal('🔮 Гримуар и события', html, [
+      { label: 'Закрыть', className: 'primary-btn', onClick: closeModal },
+    ]);
+
+    el.modalContent.querySelectorAll('[data-spell]').forEach(btn => {
+      btn.addEventListener('click', () => castSpell(btn.dataset.spell));
+    });
+    el.modalContent.querySelectorAll('[data-season]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.season;
+        if (!SEASON_IDS.has(s)) return;
+        state.season = s;
+        saveGame();
+        showToast(`Сезон: ${getSeason().name} (${getSeason().flyIcon})`, getSeason().icon);
+        openGrimoire();
+      });
+    });
+  }
+
+  function castSpell(spell) {
+    if (spell === 'fate' && state.mana >= 35 && !goldenActive) {
+      state.mana -= 35;
+      state.stats.spellsCast = (state.stats.spellsCast || 0) + 1;
+      closeModal();
+      spawnGoldenOrb();
+      sfxGolden();
+      haptic(30);
+      showToast('Призвано золотое событие!', '✨', true);
+    } else if (spell === 'rain' && state.mana >= 20) {
+      state.mana -= 20;
+      state.stats.spellsCast = (state.stats.spellsCast || 0) + 1;
+      const bonus = addBonusPoints(Math.max(120, getTotalCps() * 35 + getClickPower() * 20));
+      sfxGolden();
+      haptic(26);
+      showToast(`Ливень искр: +${fmt(bonus)}!`, '💎', true);
+      openGrimoire();
+    } else if (spell === 'chrono' && state.mana >= 55) {
+      state.mana -= 55;
+      state.stats.spellsCast = (state.stats.spellsCast || 0) + 1;
+      state.lumpProgress += LUMP_GROW_SEC * 0.20;
+      discountEnd = Date.now() + 15000;
+      checkLumpHarvest();
+      sfxGolden();
+      haptic(32);
+      showToast('Время ускорено: +20% кристалла и скидка -20%!', '⏳', true);
+      openGrimoire();
+    }
+    checkAchievements();
+    saveGame();
+    renderCounters();
+  }
+
+  function checkLumpHarvest() {
+    while (state.lumpProgress >= LUMP_GROW_SEC) {
+      state.lumpProgress -= LUMP_GROW_SEC;
+      state.sugarLumps += 1;
+      showToast('Созрел звёздный кристалл! +1 💠', '💠', true);
+    }
   }
 
   // ===================== PURCHASES =====================
@@ -707,7 +1228,7 @@
       haptic(8);
       return;
     }
-    state.bananas -= plan.cost;
+    state.bananas = Math.max(0, state.bananas - plan.cost);
     state.buildings[b.id] = (state.buildings[b.id] || 0) + plan.qty;
     sfxBuy();
     haptic(18);
@@ -717,11 +1238,31 @@
     if (activeTab === 'buildings') renderDrawerContent();
   }
 
+  function levelUpBuilding(id) {
+    const b = BUILDINGS.find(x => x.id === id);
+    if (!b) return;
+    const currentLvl = state.buildingLevels[id] || 0;
+    const cost = currentLvl + 1;
+    if (state.sugarLumps < cost) {
+      showToast(`Нужно ${cost} 💠`, '💠');
+      return;
+    }
+    state.sugarLumps -= cost;
+    state.buildingLevels[id] = currentLvl + 1;
+    sfxGolden();
+    haptic(28);
+    showToast(`${b.name}: Уровень ${currentLvl + 1}! (+10% навсегда)`, '💠', true);
+    checkAchievements();
+    saveGame();
+    renderCounters();
+    if (activeTab === 'buildings') renderDrawerContent();
+  }
+
   function buyUpgrade(id) {
     const u = UPGRADES.find(x => x.id === id);
     if (!u || hasUpgrade(id)) return;
     if (state.bananas < u.cost) return;
-    state.bananas -= u.cost;
+    state.bananas = Math.max(0, state.bananas - u.cost);
     state.upgrades.push(u.id);
     sfxBuy();
     haptic(22);
@@ -729,6 +1270,46 @@
     checkAchievements();
     renderCounters();
     if (activeTab === 'upgrades') renderDrawerContent();
+  }
+
+  function buyAllAvailableUpgrades() {
+    const avail = UPGRADES
+      .filter(u => !hasUpgrade(u.id) && u.req(state) && (upgFilter === 'all' || u.cat === upgFilter))
+      .sort((a, b) => a.cost - b.cost);
+    let bought = 0;
+    for (const u of avail) {
+      if (state.bananas >= u.cost) {
+        state.bananas = Math.max(0, state.bananas - u.cost);
+        state.upgrades.push(u.id);
+        bought++;
+      } else {
+        break;
+      }
+    }
+    if (bought > 0) {
+      sfxGolden();
+      haptic(30);
+      showToast(`Куплено улучшений: ${bought}`, '⚡', true);
+      checkAchievements();
+      saveGame();
+      renderCounters();
+      renderDrawerContent();
+    }
+  }
+
+  function buyHeavenlyUpgrade(id) {
+    const hu = HEAVENLY_UPGRADES.find(x => x.id === id);
+    if (!hu || hasHeavenly(id)) return;
+    if (state.heavenlyChips < hu.cost) return;
+    state.heavenlyChips -= hu.cost;
+    state.spentHeavenlyChips += hu.cost;
+    state.heavenlyUpgrades.push(hu.id);
+    sfxGolden();
+    haptic(32);
+    showToast(`Вечный перк: ${hu.name}`, hu.icon, true);
+    saveGame();
+    renderCounters();
+    if (activeTab === 'prestige') renderDrawerContent();
   }
 
   // ===================== ACHIEVEMENTS =====================
@@ -743,7 +1324,7 @@
       if (!state.achievements.includes(a.id) && a.check(state, ctx)) {
         state.achievements.push(a.id);
         unlockedAny = true;
-        showToast(`Ачивка: ${a.name} (+2% БПК)`, a.icon, true);
+        showToast(`Ачивка: ${a.name}`, a.icon, true);
       }
     }
     if (unlockedAny) {
@@ -753,9 +1334,16 @@
   }
 
   function updateMilkLevel() {
-    const ratio = state.achievements.length / ACHIEVEMENTS.length;
-    const h = Math.round(5 + ratio * 28);
-    el.milkWrap.style.height = h + '%';
+    const count = state.achievements.length;
+    const ratio = count / ACHIEVEMENTS.length;
+    el.milkWrap.style.height = Math.round(5 + ratio * 28) + '%';
+    let tier = MILK_TIERS[0];
+    for (const mt of MILK_TIERS) {
+      if (count >= mt.min) tier = mt;
+    }
+    const root = document.documentElement.style;
+    root.setProperty('--milk-1', tier.c1);
+    root.setProperty('--milk-2', tier.c2);
   }
 
   // ===================== PRESTIGE =====================
@@ -763,25 +1351,51 @@
     const gain = getPendingHeavenlyChips();
     if (gain <= 0) return;
 
-    const keepChips = state.heavenlyChips + gain;
-    const keepAch = [...state.achievements];
-    const keepSettings = { ...state.settings };
-    const keepFarmName = state.farmName;
-    const keepLife = state.stats.lifetimeEarned;
-    const keepAsc = state.stats.ascensions + 1;
-    const keepStarted = state.stats.startedAt;
+    const keep = {
+      heroId: state.heroId,
+      season: state.season,
+      farmName: state.farmName,
+      chips: state.heavenlyChips + gain,
+      spentChips: state.spentHeavenlyChips,
+      heavenlyUpgrades: [...state.heavenlyUpgrades],
+      sugarLumps: state.sugarLumps,
+      lumpProgress: state.lumpProgress,
+      buildingLevels: { ...state.buildingLevels },
+      achievements: [...state.achievements],
+      settings: { ...state.settings },
+      lifetimeEarned: state.stats.lifetimeEarned,
+      ascensions: state.stats.ascensions + 1,
+      startedAt: state.stats.startedAt,
+      heroesUsed: [...state.stats.heroesUsed],
+    };
 
     state = defaultState();
-    state.heavenlyChips = keepChips;
-    state.achievements = keepAch;
-    state.settings = keepSettings;
-    state.farmName = keepFarmName;
-    state.stats.lifetimeEarned = keepLife;
-    state.stats.ascensions = keepAsc;
-    state.stats.startedAt = keepStarted;
+    state.heroId = keep.heroId;
+    state.season = keep.season;
+    state.farmName = keep.farmName;
+    state.heavenlyChips = keep.chips;
+    state.spentHeavenlyChips = keep.spentChips;
+    state.heavenlyUpgrades = keep.heavenlyUpgrades;
+    state.sugarLumps = keep.sugarLumps;
+    state.lumpProgress = keep.lumpProgress;
+    state.buildingLevels = keep.buildingLevels;
+    state.achievements = keep.achievements;
+    state.settings = keep.settings;
+    state.stats.lifetimeEarned = keep.lifetimeEarned;
+    state.stats.ascensions = keep.ascensions;
+    state.stats.startedAt = keep.startedAt;
+    state.stats.heroesUsed = keep.heroesUsed;
+
+    if (hasHeavenly('hv_legacy')) {
+      state.bananas = 1000;
+      state.buildings.cursor = 5;
+    }
 
     frenzyEnd = 0;
     clickBuffEnd = 0;
+    bldBuffEnd = 0;
+    discountEnd = 0;
+    rainTapEnd = 0;
     combo = 1.0;
 
     saveGame();
@@ -789,37 +1403,46 @@
     updateMilkLevel();
     sfxGolden();
     haptic(60);
-    showToast(`Вознесение! +${fmt(gain)} космических бананов`, '🌌', true);
+    showToast(`Вознесение! +${fmt(gain)} космических фишек`, '🌌', true);
     renderCounters();
     renderDrawerContent();
   }
 
   // ===================== RENDERING =====================
-  function fmtInt(n) {
-    if (!Number.isFinite(n)) return '∞';
-    if (n < 1000) return Math.floor(n).toLocaleString('ru-RU');
-    return fmt(n);
-  }
-
   function renderCounters() {
+    const hero = getHero();
     const cps = getTotalCps();
     const clickPwr = getClickPower();
     el.bananaCount.textContent = fmtInt(state.bananas);
     el.bpsText.textContent = `${fmt(cps)} / сек`;
     el.clickPowerText.textContent = `+${fmt(clickPwr)} / клик`;
-    el.farmNameText.textContent = state.farmName;
+    el.lumpCount.textContent = state.sugarLumps;
+
+    const maxMana = getMaxMana();
+    el.magicFabBar.textContent = `${Math.floor(state.mana)}`;
+    el.magicBtn.classList.toggle('ready', state.mana >= 35);
+    el.magicBtn.title = `Мана: ${Math.floor(state.mana)}/${maxMana}`;
 
     // Buff pills
     const now = Date.now();
     const pills = [];
     if (now < frenzyEnd) {
-      pills.push(`<span class="buff-pill">🔥 ×7 БПК · ${Math.ceil((frenzyEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill">🔥 ×${frenzyMult} ДОХОД · ${Math.ceil((frenzyEnd - now) / 1000)}с</span>`);
       el.arena.classList.add('frenzy');
     } else {
       el.arena.classList.remove('frenzy');
     }
     if (now < clickBuffEnd) {
-      pills.push(`<span class="buff-pill click-buff">⚡ ×77 КЛИК · ${Math.ceil((clickBuffEnd - now) / 1000)}с</span>`);
+      pills.push(`<span class="buff-pill click-buff">⚡ ×${clickBuffMult} КЛИК · ${Math.ceil((clickBuffEnd - now) / 1000)}с</span>`);
+    }
+    if (now < bldBuffEnd) {
+      pills.push(`<span class="buff-pill bld-buff">🏢 +${Math.round(bldBuffBonus * 100)}% · ${Math.ceil((bldBuffEnd - now) / 1000)}с</span>`);
+    }
+    if (now < discountEnd) {
+      pills.push(`<span class="buff-pill disc-buff">🏷️ -20% ЦЕНЫ · ${Math.ceil((discountEnd - now) / 1000)}с</span>`);
+    }
+    if (now < rainTapEnd) {
+      pills.push(`<span class="buff-pill rain-buff">🌠 ДОЖДЬ ×4 · ${Math.ceil((rainTapEnd - now) / 1000)}с</span>`);
     }
     el.buffContainer.innerHTML = pills.join('');
 
@@ -827,7 +1450,7 @@
     if (combo > 1.05 && comboTimer > 0) {
       el.comboPill.classList.remove('hidden');
       el.comboText.textContent = `×${combo.toFixed(1)}`;
-      el.comboBarFill.style.width = `${Math.min(100, (comboTimer / 2.4) * 100)}%`;
+      el.comboBarFill.style.width = `${Math.min(100, (comboTimer / getComboMaxTimer()) * 100)}%`;
     } else {
       el.comboPill.classList.add('hidden');
     }
@@ -859,24 +1482,30 @@
       el.nextUpgradeStrip.classList.add('hidden');
     }
 
-    // Sound / haptic button visuals
     el.soundIconOn.classList.toggle('hidden', !state.settings.sound);
     el.soundIconOff.classList.toggle('hidden', state.settings.sound);
     el.soundBtn.classList.toggle('muted', !state.settings.sound);
     el.hapticBtn.classList.toggle('muted', !state.settings.haptics);
+
+    if (otaReadyInfo) {
+      el.otaBanner.classList.remove('hidden');
+      el.otaBannerText.textContent = otaReadyInfo.kind === 'apk'
+        ? `Доступна новая сборка APK v${otaReadyInfo.version} — нажми в «Ещё»`
+        : `Готово обновление v${otaReadyInfo.version} — нажми для перезапуска`;
+    }
+    void hero;
   }
 
   function openTab(tab) {
-    if (activeTab === tab) {
-      closeDrawer();
-      return;
-    }
+    if (activeTab === tab) { closeDrawer(); return; }
     activeTab = tab;
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
     el.drawer.classList.remove('hidden');
     el.buyModeGroup.classList.toggle('hidden', tab !== 'buildings');
+    el.buyAllUpgBtn.classList.toggle('hidden', tab !== 'upgrades');
+    el.drawerSubBar.classList.toggle('hidden', tab !== 'upgrades');
 
     const titles = {
       buildings: 'Здания',
@@ -901,53 +1530,86 @@
     if (!activeTab) return;
 
     if (activeTab === 'buildings') {
+      const hero = getHero();
       const html = BUILDINGS.map(b => {
         const owned = state.buildings[b.id] || 0;
+        const lv = state.buildingLevels[b.id] || 0;
+        const lvCost = lv + 1;
+        const canLv = state.sugarLumps >= lvCost;
         const plan = getBuyPlan(b);
         const can = !plan.cantAfford && state.bananas >= plan.cost;
-        const unitCps = b.baseCps * getBuildingMult(b.id) * getGlobalMult();
+        const unitCps = getBuildingUnitCps(b);
         return `
-          <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-bld="${b.id}" type="button">
-            <div class="card-icon">${b.icon}</div>
-            <div class="card-info">
-              <div class="card-title-row">
-                <span class="card-title">${b.name}</span>
-                <span class="card-count">${owned}</span>
+          <div class="shop-card-wrap">
+            <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-bld="${b.id}" type="button">
+              <div class="card-icon">${b.icon}</div>
+              <div class="card-info">
+                <div class="card-title-row">
+                  <span class="card-title">${b.name}${lv > 0 ? ` <small style="color:#67e8f9">Ур.${lv}</small>` : ''}</span>
+                  <span class="card-count">${owned}</span>
+                </div>
+                <div class="card-desc">${b.desc}</div>
+                <div class="card-meta">
+                  <span class="card-cost ${can ? '' : 'cant'}">${hero.icon} ${fmt(plan.cost)} ${plan.qty > 1 ? `(×${plan.qty})` : ''}</span>
+                  <span class="card-gain">+${fmt(unitCps)} / с</span>
+                </div>
               </div>
-              <div class="card-desc">${b.desc}</div>
-              <div class="card-meta">
-                <span class="card-cost ${can ? '' : 'cant'}">🍌 ${fmt(plan.cost)} ${plan.qty > 1 ? `(×${plan.qty})` : ''}</span>
-                <span class="card-gain">+${fmt(unitCps)} / сек</span>
-              </div>
-            </div>
-          </button>
+            </button>
+            <button class="lvl-btn ${canLv ? 'can' : ''}" data-lvl-bld="${b.id}" ${canLv ? '' : 'disabled'} type="button" title="Уровень +1 (+10% навсегда)">
+              <span>+1 Ур</span>
+              <span>💠 ${lvCost}</span>
+            </button>
+          </div>
         `;
       }).join('');
       el.drawerBody.innerHTML = `<div class="list-col">${html}</div>`;
       el.drawerBody.querySelectorAll('[data-buy-bld]').forEach(btn => {
         btn.addEventListener('click', () => buyBuilding(btn.dataset.buyBld));
       });
+      el.drawerBody.querySelectorAll('[data-lvl-bld]').forEach(btn => {
+        btn.addEventListener('click', () => levelUpBuilding(btn.dataset.lvlBld));
+      });
       return;
     }
 
     if (activeTab === 'upgrades') {
-      const avail = UPGRADES.filter(u => !hasUpgrade(u.id) && u.req(state)).sort((a, b) => a.cost - b.cost);
-      if (avail.length === 0) {
-        el.drawerBody.innerHTML = `<div class="empty-note">Пока нет новых улучшений.<br/>Кликай по банану и покупай здания!</div>`;
+      const hero = getHero();
+      el.drawerSubBar.innerHTML = UPGRADE_CATS.map(c =>
+        `<button type="button" class="filter-chip ${upgFilter === c.id ? 'active' : ''}" data-ufilter="${c.id}">${c.label}</button>`
+      ).join('');
+      el.drawerSubBar.querySelectorAll('[data-ufilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          upgFilter = btn.dataset.ufilter;
+          renderDrawerContent();
+        });
+      });
+
+      const allAvail = UPGRADES
+        .filter(u => !hasUpgrade(u.id) && u.req(state))
+        .sort((a, b) => a.cost - b.cost);
+      const list = upgFilter === 'all' ? allAvail : allAvail.filter(u => u.cat === upgFilter);
+      const anyAff = list.some(u => state.bananas >= u.cost);
+      el.buyAllUpgBtn.disabled = !anyAff;
+
+      if (list.length === 0) {
+        el.drawerBody.innerHTML = `<div class="empty-note">В этой вкладке пока нет новых улучшений.<br/>Кликай и покупай здания — откроются тиры, котята и синергии!</div>`;
         return;
       }
-      const html = avail.map(u => {
+
+      const html = list.map(u => {
         const can = state.bananas >= u.cost;
+        const catClass = u.cat === 'kitten' ? 'cat-kitten' : u.cat === 'synergy' ? 'cat-synergy' : u.cat === 'event' ? 'cat-event' : '';
         return `
           <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-upg="${u.id}" type="button">
             <div class="card-icon">${u.icon}</div>
             <div class="card-info">
               <div class="card-title-row">
-                <span class="card-title">${u.name}</span>
+                <span class="card-title">${escapeHtml(u.name)}</span>
+                <span class="tier-tag ${catClass}">${escapeHtml(u.tier || 'Тир')}</span>
               </div>
-              <div class="card-desc">${u.desc}</div>
+              <div class="card-desc">${escapeHtml(u.desc)}</div>
               <div class="card-meta">
-                <span class="card-cost ${can ? '' : 'cant'}">🍌 ${fmt(u.cost)}</span>
+                <span class="card-cost ${can ? '' : 'cant'}">${hero.icon} ${fmt(u.cost)}</span>
                 <span class="card-gain">${can ? 'Купить' : 'Копим'}</span>
               </div>
             </div>
@@ -964,13 +1626,16 @@
     if (activeTab === 'achievements') {
       const unlocked = state.achievements.length;
       const pct = Math.round((unlocked / ACHIEVEMENTS.length) * 100);
+      let milkTier = MILK_TIERS[0];
+      for (const mt of MILK_TIERS) if (unlocked >= mt.min) milkTier = mt;
+
       const grid = ACHIEVEMENTS.map(a => {
         const ok = state.achievements.includes(a.id);
         return `
           <div class="ach-card ${ok ? 'unlocked' : ''}">
             <div class="ach-emoji">${ok ? a.icon : '🔒'}</div>
-            <div class="ach-name">${ok ? a.name : 'Секрет'}</div>
-            <div class="ach-desc">${a.desc}</div>
+            <div class="ach-name">${ok ? escapeHtml(a.name) : 'Секрет'}</div>
+            <div class="ach-desc">${escapeHtml(a.desc)}</div>
           </div>
         `;
       }).join('');
@@ -978,7 +1643,7 @@
         <div class="ach-summary">
           <div class="ach-summary-top">
             <span>Открыто: ${unlocked} / ${ACHIEVEMENTS.length}</span>
-            <span>Бонус БПК: +${unlocked * 2}%</span>
+            <span>Молоко: ${milkTier.name} (+${Math.round(getMilkFactor() * 100)}%)</span>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
@@ -989,18 +1654,37 @@
 
     if (activeTab === 'prestige') {
       const pending = getPendingHeavenlyChips();
+      const totalChips = getTotalPrestigeChips();
       const totalLife = Math.max(state.stats.lifetimeEarned, state.stats.totalEarned);
-      const nextChipTarget = Math.pow(state.heavenlyChips + pending + 1, 3) * 1000000;
+      const nextChipTarget = Math.pow(totalChips + pending + 1, 3) * 1000000;
       const need = Math.max(0, nextChipTarget - totalLife);
+
+      const treeHtml = HEAVENLY_UPGRADES.map(hu => {
+        const owned = hasHeavenly(hu.id);
+        const can = !owned && state.heavenlyChips >= hu.cost;
+        return `
+          <button class="shop-card ${owned ? 'affordable' : can ? 'affordable' : 'locked'}" data-buy-hv="${hu.id}" ${owned || !can ? 'disabled' : ''} type="button">
+            <div class="card-icon">${hu.icon}</div>
+            <div class="card-info">
+              <div class="card-title-row">
+                <span class="card-title">${escapeHtml(hu.name)}</span>
+                <span class="tier-tag">${owned ? 'Открыто' : `🌌 ${hu.cost}`}</span>
+              </div>
+              <div class="card-desc">${escapeHtml(hu.desc)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
       el.drawerBody.innerHTML = `
         <div class="hero-box">
-          <div class="hero-sub">Космические бананы</div>
+          <div class="hero-sub">Свободных фишек престижа</div>
           <div class="hero-num">${fmt(state.heavenlyChips)}</div>
-          <div class="hero-sub">Постоянный бонус: +${fmt(state.heavenlyChips * 10)}% БПК</div>
+          <div class="hero-sub">Всего заработано: ${fmt(totalChips)} (+${fmt(totalChips * 10)}% навсегда)</div>
         </div>
         <div class="stat-grid">
           <div class="stat-tile">
-            <div class="stat-label">Получишь при сбросе</div>
+            <div class="stat-label">При вознесении</div>
             <div class="stat-value">+${fmt(pending)}</div>
           </div>
           <div class="stat-tile">
@@ -1008,19 +1692,22 @@
             <div class="stat-value">${state.stats.ascensions}</div>
           </div>
         </div>
-        <div class="hero-sub" style="text-align:center;margin-bottom:8px;">
-          До следующего космического банана: <b>${fmt(need)}</b> за всё время
+        <div class="hero-sub" style="text-align:center;margin-bottom:6px;">
+          До следующей фишки: <b>${fmt(need)}</b> за всё время
         </div>
         <button id="ascendBtn" class="primary-btn" ${pending > 0 ? '' : 'disabled'} type="button">
           🌌 Вознестись (+${fmt(pending)})
         </button>
+        <div class="section-label">Дерево престижа (навсегда)</div>
+        <div class="list-col">${treeHtml}</div>
       `;
+
       const ascendBtn = $('ascendBtn');
       if (ascendBtn) {
         ascendBtn.addEventListener('click', () => {
           showModal(
             'Вознесение',
-            `Сбросить бананы, здания и апгрейды ради <b>+${fmt(pending)}</b> космических бананов?<br/>Ачивки и постоянный множитель (+10% за каждый) останутся навсегда.`,
+            `Начать новый забег ради <b>+${fmt(pending)}</b> космических фишек?<br/>Ачивки, уровни зданий, кристаллы и дерево престижа сохраняются навсегда.`,
             [
               { label: 'Отмена', className: 'secondary-btn', onClick: closeModal },
               { label: 'Вознестись!', className: 'primary-btn', onClick: () => { closeModal(); performAscension(); } },
@@ -1028,6 +1715,9 @@
           );
         });
       }
+      el.drawerBody.querySelectorAll('[data-buy-hv]').forEach(btn => {
+        btn.addEventListener('click', () => buyHeavenlyUpgrade(btn.dataset.buyHv));
+      });
       return;
     }
 
@@ -1035,10 +1725,18 @@
       const devInfo = (window.BananaNative && window.BananaNative.getDeviceInfo)
         ? window.BananaNative.getDeviceInfo()
         : `${navigator.userAgent.slice(0, 48)}…`;
+      const otaStatus = (window.BananaNative && window.BananaNative.getOtaStatus)
+        ? window.BananaNative.getOtaStatus()
+        : 'Веб-режим (без нативного OTA)';
+      const apkVer = (window.BananaNative && window.BananaNative.getAppVersion)
+        ? window.BananaNative.getAppVersion()
+        : 'web';
+      const lumpLeft = Math.max(0, LUMP_GROW_SEC - state.lumpProgress);
+
       el.drawerBody.innerHTML = `
         <div class="stat-grid">
           <div class="stat-tile">
-            <div class="stat-label">Собрано за забег</div>
+            <div class="stat-label">За забег</div>
             <div class="stat-value">${fmt(state.stats.totalEarned)}</div>
           </div>
           <div class="stat-tile">
@@ -1046,32 +1744,62 @@
             <div class="stat-value">${fmt(state.stats.lifetimeEarned)}</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-label">Всего кликов</div>
-            <div class="stat-value">${fmt(state.stats.totalClicks)}</div>
+            <div class="stat-label">Кликов / Критов</div>
+            <div class="stat-value">${fmt(state.stats.totalClicks)} / ${fmt(state.stats.totalCrits)}</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-label">Крит. кликов</div>
-            <div class="stat-value">${fmt(state.stats.totalCrits)}</div>
+            <div class="stat-label">Золотых / Поймано</div>
+            <div class="stat-value">${state.stats.goldenClicks} / ${state.stats.flyClicks || 0}</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-label">Золотых бананов</div>
-            <div class="stat-value">${state.stats.goldenClicks}</div>
+            <div class="stat-label">Улучшений</div>
+            <div class="stat-value">${state.upgrades.length} / ${UPGRADES.length}</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-label">Зданий всего</div>
-            <div class="stat-value">${getTotalBuildings()}</div>
+            <div class="stat-label">До кристалла 💠</div>
+            <div class="stat-value">${fmtDuration(lumpLeft)}</div>
           </div>
         </div>
+        <div class="section-label">Обновление по воздуху (clicker.aiurat.vip)</div>
+        <div class="hero-sub" style="margin-bottom:8px;">
+          Web: <b>v${escapeHtml(WEB_VERSION)}</b> · APK: <b>${escapeHtml(apkVer)}</b><br/>
+          Статус: ${escapeHtml(otaStatus)}
+        </div>
         <div class="btn-stack">
+          <button id="checkOtaBtn" class="primary-btn" style="margin-top:0" type="button">🔄 Проверить обновления</button>
+          <button id="renameFarmBtn" class="secondary-btn" type="button">✏️ Название: ${escapeHtml(state.farmName)}</button>
           <button id="exportBtn" class="secondary-btn" type="button">📤 Экспортировать сейв</button>
           <button id="importBtn" class="secondary-btn" type="button">📥 Импортировать сейв</button>
           <button id="saveNowBtn" class="secondary-btn" type="button">💾 Сохранить сейчас</button>
           <button id="resetBtn" class="danger-btn" type="button">🗑️ Сбросить весь прогресс</button>
         </div>
-        <div class="hero-sub" style="text-align:center;margin-top:14px;font-size:11px;opacity:0.65;">
-          Neon Banana v1.1.1<br/>${escapeHtml(devInfo)}
+        <div class="hero-sub" style="text-align:center;margin-top:12px;font-size:11px;opacity:0.68;">
+          Neon Clicker v${escapeHtml(WEB_VERSION)}<br/>${escapeHtml(devInfo)}
         </div>
       `;
+
+      $('checkOtaBtn').addEventListener('click', () => {
+        if (window.BananaNative && typeof window.BananaNative.checkForUpdates === 'function') {
+          showToast('Проверяем обновления…', '🔄');
+          window.BananaNative.checkForUpdates(true);
+        } else {
+          showToast('OTA доступно в Android-приложении', 'ℹ️');
+        }
+      });
+      $('renameFarmBtn').addEventListener('click', () => {
+        showModal(
+          'Название фермы',
+          `<input id="nameInput" maxlength="24" value="${escapeHtml(state.farmName)}" />`,
+          [
+            { label: 'Отмена', className: 'secondary-btn', onClick: closeModal },
+            { label: 'Сохранить', className: 'primary-btn', onClick: () => {
+              const val = $('nameInput').value.trim().slice(0, 24);
+              if (val) { state.farmName = val; saveGame(); renderDrawerContent(); }
+              closeModal();
+            }},
+          ]
+        );
+      });
       $('saveNowBtn').addEventListener('click', () => {
         saveGame();
         showToast('Прогресс сохранён!', '💾');
@@ -1109,6 +1837,7 @@
                 }
                 state = sanitizeState(parsed);
                 saveGame();
+                applyHeroTheme();
                 updateCursorRing();
                 updateMilkLevel();
                 renderCounters();
@@ -1125,16 +1854,20 @@
       $('resetBtn').addEventListener('click', () => {
         showModal(
           'Полный сброс',
-          'Точно удалить ВСЕ бананы, ачивки и космические бананы?',
+          'Точно удалить весь прогресс, ачивки, кристаллы и дерево престижа?',
           [
             { label: 'Отмена', className: 'secondary-btn', onClick: closeModal },
             { label: 'Удалить', className: 'danger-btn', onClick: () => {
               state = defaultState();
               frenzyEnd = 0;
               clickBuffEnd = 0;
+              bldBuffEnd = 0;
+              discountEnd = 0;
+              rainTapEnd = 0;
               combo = 1.0;
               try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
               if (window.BananaNative && window.BananaNative.clearData) window.BananaNative.clearData();
+              applyHeroTheme();
               updateCursorRing();
               updateMilkLevel();
               renderCounters();
@@ -1200,25 +1933,25 @@
   function applyOfflineEarnings() {
     const elapsedSec = Math.floor((Date.now() - (state.lastSavedAt || Date.now())) / 1000);
     const capped = Math.min(elapsedSec, 8 * 3600);
+    const lumpSpeed = hasHeavenly('hv_lump') ? 1.35 : 1;
+    if (elapsedSec > 0) {
+      state.lumpProgress += Math.min(elapsedSec, 24 * 3600) * lumpSpeed;
+      checkLumpHarvest();
+    }
     const cps = getTotalCps();
     if (capped >= 60 && cps > 0) {
       const earned = Math.floor(cps * capped * 0.5);
       if (earned > 0) {
-        state.bananas += earned;
-        state.stats.totalEarned += earned;
-        state.stats.lifetimeEarned += earned;
+        addBonusPoints(earned);
         const mins = Math.floor(capped / 60);
-        showToast(`Оффлайн (${mins} мин): +${fmt(earned)} бананов`, '🌙', true);
+        showToast(`Оффлайн (${mins} мин): +${fmt(earned)}`, '🌙', true);
       }
     }
   }
 
   // ===================== MAIN LOOP =====================
   function tick(now) {
-    if (isPaused) {
-      mainRafId = null;
-      return;
-    }
+    if (isPaused) { mainRafId = null; return; }
     const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
 
@@ -1231,27 +1964,44 @@
       state.stats.lifetimeEarned += gain;
     }
 
+    // Star crystal maturation
+    state.lumpProgress += dt * (hasHeavenly('hv_lump') ? 1.35 : 1);
+    if (state.lumpProgress >= LUMP_GROW_SEC) checkLumpHarvest();
+
+    // Mana regeneration
+    state.mana = Math.min(getMaxMana(), state.mana + getManaRegenPerSec() * dt);
+
     // Combo decay
     if (comboTimer > 0) {
       comboTimer -= dt;
-      if (comboTimer <= 0) {
-        combo = 1.0;
-        comboTimer = 0;
-      }
+      if (comboTimer <= 0) { combo = 1.0; comboTimer = 0; }
     }
 
-    // Golden banana timer
+    // Golden orb timer
     if (!goldenActive) {
       nextGoldenTimer -= dt;
-      if (nextGoldenTimer <= 0) spawnGoldenBanana();
+      if (nextGoldenTimer <= 0) spawnGoldenOrb();
+    }
+
+    // Flying mini-event movement
+    if (flyingActive) {
+      flyingPhase += dt * 3.1;
+      flyingX += dt * 92;
+      const y = flyingY + Math.sin(flyingPhase) * 26;
+      el.flyingEvent.style.transform = `translate3d(${flyingX}px, ${y}px, 0)`;
+      if (flyingX > window.innerWidth + 70) {
+        flyingActive = false;
+        el.flyingEvent.classList.add('hidden');
+        scheduleNextFlying();
+      }
+    } else {
+      nextFlyingTimer -= dt;
+      if (nextFlyingTimer <= 0) spawnFlyingEvent();
     }
 
     // Autosave every 5s
     saveAccum += dt;
-    if (saveAccum >= 5) {
-      saveAccum = 0;
-      saveGame();
-    }
+    if (saveAccum >= 5) { saveAccum = 0; saveGame(); }
 
     // UI refresh ~10Hz
     uiAccum += dt;
@@ -1289,7 +2039,7 @@
     });
   }
 
-  // ===================== NATIVE HOOKS =====================
+  // ===================== NATIVE & OTA HOOKS =====================
   window.__setSafeInsets = (top, bottom, left, right) => {
     const root = document.documentElement.style;
     root.setProperty('--inset-top', `${top}px`);
@@ -1297,6 +2047,25 @@
     root.setProperty('--inset-left', `${left}px`);
     root.setProperty('--inset-right', `${right}px`);
   };
+
+  window.__otaNotify = (kind, version, message) => {
+    const safeKind = kind === 'apk' ? 'apk' : 'web';
+    const safeVer = String(version || '').slice(0, 24);
+    const safeMsg = String(message || '').slice(0, 120);
+    if (safeKind === 'web' || safeKind === 'apk') {
+      otaReadyInfo = { kind: safeKind, version: safeVer };
+    }
+    if (safeMsg) showToast(safeMsg, '🚀', true);
+    renderCounters();
+    if (activeTab === 'more') renderDrawerContent();
+  };
+
+  window.__otaStatus = (message) => {
+    const safeMsg = String(message || '').slice(0, 120);
+    if (safeMsg) showToast(safeMsg, 'ℹ️');
+    if (activeTab === 'more') renderDrawerContent();
+  };
+
   function pauseLoops() {
     if (isPaused) return;
     isPaused = true;
@@ -1325,37 +2094,45 @@
     else resumeLoops();
   });
   window.__bananaBack = () => {
-    if (!el.modalBackdrop.classList.contains('hidden')) {
-      closeModal();
-      return true;
-    }
-    if (activeTab) {
-      closeDrawer();
-      return true;
-    }
+    if (!el.modalBackdrop.classList.contains('hidden')) { closeModal(); return true; }
+    if (activeTab) { closeDrawer(); return true; }
     return false;
   };
 
   // ===================== BIND EVENTS =====================
   function bindEvents() {
-    // Multi-touch friendly pointerdown
+    el.heroSwitchBtn.addEventListener('click', openHeroPicker);
+    el.lumpBtn.addEventListener('click', () => {
+      const left = Math.max(0, LUMP_GROW_SEC - state.lumpProgress);
+      showToast(`Кристаллов: ${state.sugarLumps} · новый через ${fmtDuration(left)}. Трать в «Зданиях» (+1 Ур)!`, '💠');
+    });
+    el.magicBtn.addEventListener('click', openGrimoire);
+    el.otaBanner.addEventListener('click', () => {
+      if (otaReadyInfo && otaReadyInfo.kind === 'web' && window.BananaNative && window.BananaNative.applyPendingWebUpdate) {
+        saveGame();
+        window.BananaNative.applyPendingWebUpdate();
+      } else if (otaReadyInfo && otaReadyInfo.kind === 'apk' && window.BananaNative && window.BananaNative.installPendingApk) {
+        window.BananaNative.installPendingApk();
+      }
+    });
+
     el.bananaBtn.addEventListener('pointerdown', (e) => {
       el.bananaBtn.classList.add('pressing');
-      handleBananaTap(e);
+      handleHeroTap(e);
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
       el.bananaBtn.addEventListener(ev, () => el.bananaBtn.classList.remove('pressing'));
     });
 
-    el.goldenBanana.addEventListener('pointerdown', claimGoldenBanana);
+    el.goldenBanana.addEventListener('pointerdown', claimGoldenOrb);
+    el.flyingEvent.addEventListener('pointerdown', claimFlyingEvent);
 
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
     el.drawerCloseBtn.addEventListener('click', closeDrawer);
+    el.buyAllUpgBtn.addEventListener('click', buyAllAvailableUpgrades);
 
-    // Buy modes
     el.buyModeGroup.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         buyMode = btn.dataset.mode;
@@ -1364,7 +2141,6 @@
       });
     });
 
-    // Sound / haptic toggles
     el.soundBtn.addEventListener('click', () => {
       state.settings.sound = !state.settings.sound;
       saveGame();
@@ -1378,51 +2154,43 @@
       if (state.settings.haptics) haptic(18);
     });
 
-    // Rename farm
-    el.farmNameBtn.addEventListener('click', () => {
-      showModal(
-        'Название фермы',
-        `<input id="nameInput" maxlength="24" value="${escapeHtml(state.farmName)}" />`,
-        [
-          { label: 'Отмена', className: 'secondary-btn', onClick: closeModal },
-          { label: 'Сохранить', className: 'primary-btn', onClick: () => {
-            const val = $('nameInput').value.trim().slice(0, 24);
-            if (val) {
-              state.farmName = val;
-              saveGame();
-              renderCounters();
-            }
-            closeModal();
-          }},
-        ]
-      );
-    });
-
-    // Close modal on backdrop tap
     el.modalBackdrop.addEventListener('click', (e) => {
       if (e.target === el.modalBackdrop) closeModal();
     });
 
-    // Rotating news ticker (skipped when paused in background)
     newsIntervalId = setInterval(() => {
       if (isPaused) return;
+      const list = getHero().news;
       el.newsTicker.style.opacity = '0';
       setTimeout(() => {
         if (isPaused) return;
-        newsIndex = (newsIndex + 1) % NEWS.length;
-        el.newsTicker.textContent = NEWS[newsIndex];
+        newsIndex = (newsIndex + 1) % list.length;
+        el.newsTicker.textContent = list[newsIndex];
         el.newsTicker.style.opacity = '1';
-      }, 360);
+      }, 320);
     }, 6500);
+  }
+
+  // Expose minimal pure test hooks only when running in Node/unit tests (never in prod)
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { sanitizeState, getSingleCost, getBulkCost };
   }
 
   // ===================== BOOT =====================
   loadGame();
+  applyHeroTheme();
   initStars();
   bindEvents();
   updateCursorRing();
   updateMilkLevel();
   scheduleNextGolden();
+  scheduleNextFlying();
   renderCounters();
   mainRafId = requestAnimationFrame(tick);
+
+  // Confirm to native shell that OTA web bundle loaded and booted cleanly
+  if (window.BananaNative && typeof window.BananaNative.markOtaHealthy === 'function') {
+    try { window.BananaNative.markOtaHealthy(WEB_VERSION); } catch (_) {}
+  }
+  void newsIntervalId;
 })();
