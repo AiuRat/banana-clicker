@@ -8,7 +8,7 @@
   } = D;
 
   const SAVE_KEY = 'neon_banana_clicker_save_v1';
-  const WEB_VERSION = '2.0.3';
+  const WEB_VERSION = '2.1.0';
   const COST_MULT = 1.15;
   const LUMP_GROW_SEC = 4 * 3600; // 1 star crystal every 4h (+ faster via prestige/events)
 
