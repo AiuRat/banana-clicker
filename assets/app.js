@@ -639,6 +639,7 @@
     quickStripText: $('quickStripText'),
     quickStripBtn: $('quickStripBtn'),
     drawer: $('drawer'),
+    drawerBackdrop: $('drawerBackdrop'),
     drawerTitle: $('drawerTitle'),
     drawerSubBar: $('drawerSubBar'),
     drawerBody: $('drawerBody'),
@@ -1496,12 +1497,28 @@
     void hero;
   }
 
+  let drawerCloseTimer = null;
+
+  function resetDrawerMotion() {
+    if (drawerCloseTimer) {
+      clearTimeout(drawerCloseTimer);
+      drawerCloseTimer = null;
+    }
+    el.drawer.classList.remove('dragging');
+    el.drawer.style.transition = '';
+    el.drawer.style.transform = '';
+    el.drawerBackdrop.style.transition = '';
+    el.drawerBackdrop.style.opacity = '';
+  }
+
   function openTab(tab) {
     if (activeTab === tab) { closeDrawer(); return; }
     activeTab = tab;
+    resetDrawerMotion();
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
+    el.drawerBackdrop.classList.remove('hidden');
     el.drawer.classList.remove('hidden');
     el.buyModeGroup.classList.toggle('hidden', tab !== 'buildings');
     el.buyAllUpgBtn.classList.toggle('hidden', tab !== 'upgrades');
@@ -1519,11 +1536,88 @@
     renderCounters();
   }
 
-  function closeDrawer() {
+  function closeDrawer(animateSlide = false) {
     activeTab = null;
-    el.drawer.classList.add('hidden');
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    if (drawerCloseTimer) {
+      clearTimeout(drawerCloseTimer);
+      drawerCloseTimer = null;
+    }
+    if (animateSlide && !el.drawer.classList.contains('hidden')) {
+      el.drawer.classList.add('dragging');
+      el.drawer.style.transition = 'transform 0.18s cubic-bezier(0.4, 0, 1, 1)';
+      el.drawer.style.transform = 'translateY(100%)';
+      el.drawerBackdrop.style.transition = 'opacity 0.18s ease';
+      el.drawerBackdrop.style.opacity = '0';
+      drawerCloseTimer = setTimeout(() => {
+        el.drawer.classList.add('hidden');
+        el.drawerBackdrop.classList.add('hidden');
+        resetDrawerMotion();
+      }, 185);
+    } else {
+      el.drawer.classList.add('hidden');
+      el.drawerBackdrop.classList.add('hidden');
+      resetDrawerMotion();
+    }
     renderCounters();
+  }
+
+  function bindDrawerSwipe() {
+    const handleRow = el.drawer.querySelector('.drawer-handle-row');
+    const header = el.drawer.querySelector('.drawer-header');
+    let dragState = null;
+
+    const onStart = (e) => {
+      if (!activeTab) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button')) return;
+      resetDrawerMotion();
+      dragState = {
+        pointerId: e.pointerId,
+        startY: e.clientY,
+        startTime: Date.now(),
+        lastY: e.clientY,
+      };
+      el.drawer.classList.add('dragging');
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    };
+
+    const onMove = (e) => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      dragState.lastY = e.clientY;
+      const dy = Math.max(0, e.clientY - dragState.startY);
+      el.drawer.style.transform = `translateY(${dy}px)`;
+      const h = el.drawer.offsetHeight || 400;
+      el.drawerBackdrop.style.opacity = String(Math.max(0, 1 - dy / h));
+    };
+
+    const onEnd = (e) => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      const dy = Math.max(0, dragState.lastY - dragState.startY);
+      const dt = Math.max(1, Date.now() - dragState.startTime);
+      const velocity = dy / dt;
+      const target = e.currentTarget;
+      dragState = null;
+      try { target.releasePointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+
+      if (dy >= 90 || (dy >= 35 && velocity >= 0.45)) {
+        closeDrawer(true);
+      } else {
+        el.drawer.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+        el.drawer.style.transform = 'translateY(0)';
+        el.drawerBackdrop.style.transition = 'opacity 0.18s ease';
+        el.drawerBackdrop.style.opacity = '1';
+        drawerCloseTimer = setTimeout(resetDrawerMotion, 190);
+      }
+    };
+
+    [handleRow, header].forEach(node => {
+      if (!node) return;
+      node.addEventListener('pointerdown', onStart);
+      node.addEventListener('pointermove', onMove);
+      node.addEventListener('pointerup', onEnd);
+      node.addEventListener('pointercancel', onEnd);
+    });
   }
 
   function renderDrawerContent() {
@@ -2150,7 +2244,9 @@
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
-    el.drawerCloseBtn.addEventListener('click', closeDrawer);
+    el.drawerCloseBtn.addEventListener('click', () => closeDrawer());
+    el.drawerBackdrop.addEventListener('click', () => closeDrawer());
+    bindDrawerSwipe();
     el.buyAllUpgBtn.addEventListener('click', buyAllAvailableUpgrades);
 
     el.buyModeGroup.querySelectorAll('.mode-btn').forEach(btn => {

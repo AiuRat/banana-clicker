@@ -786,6 +786,17 @@ html, body {
 }
 
 /* ================= Bottom Drawer ================= */
+.drawer-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc(var(--tab-bar-h) + max(8px, var(--inset-bottom)));
+  z-index: 19;
+  background: rgba(4, 2, 18, 0.22);
+  transition: opacity 0.18s ease;
+}
+
 .drawer {
   position: fixed;
   left: 0;
@@ -802,6 +813,12 @@ html, body {
   border-top-right-radius: 24px;
   box-shadow: 0 -16px 46px rgba(3, 1, 18, 0.74);
   animation: drawerUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.drawer.dragging {
+  animation: none;
+  transition: none;
 }
 
 @keyframes drawerUp {
@@ -809,15 +826,22 @@ html, body {
   to { transform: translateY(0); opacity: 1; }
 }
 
-.drawer-handle-row { display: flex; justify-content: center; padding-top: 8px; }
-.drawer-grabber { width: 42px; height: 4px; border-radius: 99px; background: rgba(196, 181, 253, 0.35); }
+.drawer-handle-row {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+  touch-action: none;
+  cursor: grab;
+}
+.drawer-grabber { width: 42px; height: 4px; border-radius: 99px; background: rgba(196, 181, 253, 0.42); }
 
 .drawer-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px 10px;
+  padding: 4px 14px 10px;
   border-bottom: 1px solid rgba(167, 139, 250, 0.14);
+  touch-action: none;
 }
 
 .drawer-header h2 {
