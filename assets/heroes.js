@@ -257,6 +257,16 @@
       shortRate: 'БПК',
       particle: '🍌',
       critParticle: '💫',
+      helperBuildingIcon: '🐒',
+      helperTabLabel: 'Мартышки',
+      helpers: [
+        { icon: '🐒', name: 'Мартышки-помощницы' },
+        { icon: '🙉', name: 'Мартышки-работяги' },
+        { icon: '🙈', name: 'Мартышки-инженеры' },
+        { icon: '🐵', name: 'Мартышки-менеджеры' },
+        { icon: '🦍', name: 'Гориллы-директора' },
+        { icon: '👑', name: 'Цари джунглей' },
+      ],
       perkTitle: '+10% ко всему доходу',
       perkType: 'globalBonus',
       perkValue: 0.10,
@@ -282,6 +292,16 @@
       shortRate: 'КПС',
       particle: '🪶',
       critParticle: '🔥',
+      helperBuildingIcon: '🐥',
+      helperTabLabel: 'Цыплята',
+      helpers: [
+        { icon: '🐣', name: 'Цыплята-помощники' },
+        { icon: '🐥', name: 'Цыплята-работяги' },
+        { icon: '🐤', name: 'Цыплята-инженеры' },
+        { icon: '🐓', name: 'Петушки-менеджеры' },
+        { icon: '🦚', name: 'Фениксы-директора' },
+        { icon: '👑', name: 'Звёздные петухи' },
+      ],
       perkTitle: '+5% шанс крита и +20% сила крита',
       perkType: 'critBonus',
       perkValue: 0.05,
@@ -307,6 +327,16 @@
       shortRate: 'МПС',
       particle: '🐾',
       critParticle: '💖',
+      helperBuildingIcon: '🐾',
+      helperTabLabel: 'Котята',
+      helpers: [
+        { icon: '🐱', name: 'Котята-помощники' },
+        { icon: '😺', name: 'Котята-работяги' },
+        { icon: '😸', name: 'Котята-инженеры' },
+        { icon: '😻', name: 'Котята-менеджеры' },
+        { icon: '🦁', name: 'Котята-директора' },
+        { icon: '🐯', name: 'Котята-боги' },
+      ],
       perkTitle: '+15% сильнее бонус молока ачивок',
       perkType: 'milkBonus',
       perkValue: 0.15,
@@ -332,6 +362,16 @@
       shortRate: 'ППС',
       particle: '🌸',
       critParticle: '💧',
+      helperBuildingIcon: '🐝',
+      helperTabLabel: 'Пчёлки',
+      helpers: [
+        { icon: '🐝', name: 'Пчёлки-помощницы' },
+        { icon: '🌸', name: 'Пчёлки-работяги' },
+        { icon: '🍯', name: 'Пчёлки-инженеры' },
+        { icon: '🦋', name: 'Пчёлки-менеджеры' },
+        { icon: '👑', name: 'Королевы улья' },
+        { icon: '✨', name: 'Духи сада' },
+      ],
       perkTitle: '+18% чаще золотые и редкие события',
       perkType: 'goldBonus',
       perkValue: 0.18,
@@ -428,13 +468,13 @@
     { id: 'global_5', cat: 'global', tier: 'Золото', icon: '🍓', name: 'Неоновый джем',     desc: 'Весь доход +40%',              cost: 420000000000,    type: 'globalMult', mult: 1.40, req: s => s.stats.totalEarned >= 80000000000 },
     { id: 'global_6', cat: 'global', tier: 'Космос', icon: '🧁', name: 'Космический торт',  desc: 'Весь доход +55%',              cost: 28000000000000,  type: 'globalMult', mult: 1.55, req: s => s.stats.totalEarned >= 4000000000000 },
 
-    // Cookie Clicker "Kittens" — multiplicative scaling off milk (achievements)!
-    { id: 'kitten_1', cat: 'kitten', tier: 'База',   icon: '🐱', name: 'Котята-помощники',  desc: 'Молоко (ачивки) даёт ×1.06 за каждые 10%', cost: 9000,           type: 'kitten', factor: 0.08, req: s => s.achievements.length >= 4 },
-    { id: 'kitten_2', cat: 'kitten', tier: 'Ягода',  icon: '😺', name: 'Котята-работяги',   desc: 'Мощный множитель от молока (+12%)',        cost: 900000,         type: 'kitten', factor: 0.12, req: s => s.achievements.length >= 10 },
-    { id: 'kitten_3', cat: 'kitten', tier: 'Луна',   icon: '😸', name: 'Котята-инженеры',   desc: 'Ещё сильнее бонус молока (+16%)',          cost: 90000000,       type: 'kitten', factor: 0.16, req: s => s.achievements.length >= 16 },
-    { id: 'kitten_4', cat: 'kitten', tier: 'Астра',  icon: '😻', name: 'Котята-менеджеры',  desc: 'Турбо-множитель от молока (+20%)',         cost: 9000000000,     type: 'kitten', factor: 0.20, req: s => s.achievements.length >= 24 },
-    { id: 'kitten_5', cat: 'kitten', tier: 'Золото', icon: '🦁', name: 'Котята-директора',  desc: 'Эпик-множитель от молока (+22%)',          cost: 900000000000,   type: 'kitten', factor: 0.22, req: s => s.achievements.length >= 32 },
-    { id: 'kitten_6', cat: 'kitten', tier: 'Космос', icon: '🐯', name: 'Котята-боги',       desc: 'Легендарный множитель молока (+25%)',      cost: 90000000000000, type: 'kitten', factor: 0.25, req: s => s.achievements.length >= 40 },
+    // Cookie Clicker "Kittens" — multiplicative scaling off milk (achievements); display name/icon per hero!
+    { id: 'kitten_1', cat: 'kitten', tier: 'База',   icon: '🤝', name: 'Помощники-новички',  desc: 'Множитель от молока (+8%)',                 cost: 9000,           type: 'kitten', factor: 0.08, req: s => s.achievements.length >= 4 },
+    { id: 'kitten_2', cat: 'kitten', tier: 'Ягода',  icon: '🛠️', name: 'Помощники-работяги', desc: 'Мощный множитель от молока (+12%)',         cost: 900000,         type: 'kitten', factor: 0.12, req: s => s.achievements.length >= 10 },
+    { id: 'kitten_3', cat: 'kitten', tier: 'Луна',   icon: '⚙️', name: 'Помощники-инженеры', desc: 'Ещё сильнее бонус молока (+16%)',           cost: 90000000,       type: 'kitten', factor: 0.16, req: s => s.achievements.length >= 16 },
+    { id: 'kitten_4', cat: 'kitten', tier: 'Астра',  icon: '🌟', name: 'Помощники-менеджеры',desc: 'Турбо-множитель от молока (+20%)',          cost: 9000000000,     type: 'kitten', factor: 0.20, req: s => s.achievements.length >= 24 },
+    { id: 'kitten_5', cat: 'kitten', tier: 'Золото', icon: '👑', name: 'Помощники-директора',desc: 'Эпик-множитель от молока (+22%)',           cost: 900000000000,   type: 'kitten', factor: 0.22, req: s => s.achievements.length >= 32 },
+    { id: 'kitten_6', cat: 'kitten', tier: 'Космос', icon: '✨', name: 'Помощники-легенды',  desc: 'Легендарный множитель молока (+25%)',       cost: 90000000000000, type: 'kitten', factor: 0.25, req: s => s.achievements.length >= 40 },
   ];
 
   // Building Tier Upgrades (×2 on each tier, preserving old IDs bld_<id>_1..3!)
@@ -513,7 +553,7 @@
   // ===================== 52 ACHIEVEMENTS (preserving all 24 original IDs!) =====================
   const ACHIEVEMENTS = [
     // Clicks
-    { id: 'a_click_1',    icon: '🍌', name: 'Первый укус',       desc: 'Кликни 1 раз',                   check: s => s.stats.totalClicks >= 1 },
+    { id: 'a_click_1',    icon: '👆', name: 'Первый укус',       desc: 'Кликни 1 раз',                   check: s => s.stats.totalClicks >= 1 },
     { id: 'a_click_100',  icon: '👆', name: 'Разогрев пальцев',  desc: '100 кликов',                     check: s => s.stats.totalClicks >= 100 },
     { id: 'a_click_500',  icon: '⚡', name: 'Молниеносный',      desc: '500 кликов',                     check: s => s.stats.totalClicks >= 500 },
     { id: 'a_click_2k',   icon: '🔥', name: 'Тап-машина',        desc: '2 000 кликов',                   check: s => s.stats.totalClicks >= 2000 },

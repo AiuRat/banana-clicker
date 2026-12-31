@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
     private static final int MAX_WEB_FILE_BYTES = 1_048_576; // 1 MB per asset file
     private static final int MAX_APK_BYTES = 15_728_640; // 15 MB
     private static final long OTA_HEALTH_TIMEOUT_MS = 6_000L;
-    private static final String BUNDLED_WEB_VERSION = "2.0.2";
+    private static final String BUNDLED_WEB_VERSION = "2.0.3";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();

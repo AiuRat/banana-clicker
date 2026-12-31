@@ -8,7 +8,7 @@
   } = D;
 
   const SAVE_KEY = 'neon_banana_clicker_save_v1';
-  const WEB_VERSION = '2.0.2';
+  const WEB_VERSION = '2.0.3';
   const COST_MULT = 1.15;
   const LUMP_GROW_SEC = 4 * 3600; // 1 star crystal every 4h (+ faster via prestige/events)
 
@@ -23,11 +23,39 @@
     { id: 'all',      label: 'Все' },
     { id: 'click',    label: 'Клик' },
     { id: 'building', label: 'Здания' },
-    { id: 'kitten',   label: 'Котята' },
+    { id: 'kitten',   label: 'Помощники' },
     { id: 'synergy',  label: 'Синергии' },
     { id: 'event',    label: 'События' },
     { id: 'global',   label: 'Бонусы' },
   ];
+
+  function getHelperTabLabel(hero = getHero()) {
+    return hero.helperTabLabel || 'Помощники';
+  }
+
+  function getBuildingIcon(b, hero = getHero()) {
+    if (b.id === 'monkey') return hero.helperBuildingIcon || b.icon;
+    return b.icon;
+  }
+
+  function getAchievementIcon(a, hero = getHero()) {
+    if (a.id === 'a_click_1') return hero.icon || a.icon;
+    if (a.id === 'a_monkey_10') return hero.helperBuildingIcon || a.icon;
+    return a.icon;
+  }
+
+  function getUpgradeDisplay(u, hero = getHero()) {
+    if (u.type === 'kitten' && Array.isArray(hero.helpers)) {
+      const m = /^kitten_(\d+)$/.exec(u.id);
+      const idx = m ? Number(m[1]) - 1 : -1;
+      const themed = hero.helpers[idx];
+      if (themed) return { icon: themed.icon, name: themed.name };
+    }
+    if (u.buildingId === 'monkey') {
+      return { icon: hero.helperBuildingIcon || u.icon, name: u.name };
+    }
+    return { icon: u.icon, name: u.name };
+  }
 
   // Positive-only random events guide (displayed in Grimoire)
   const EVENT_LIST = [
@@ -1267,7 +1295,8 @@
     state.upgrades.push(u.id);
     sfxBuy();
     haptic(22);
-    showToast(`Куплено: ${u.name}`, u.icon);
+    const du = getUpgradeDisplay(u);
+    showToast(`Куплено: ${du.name}`, du.icon);
     checkAchievements();
     renderCounters();
     if (activeTab === 'upgrades') renderDrawerContent();
@@ -1325,7 +1354,7 @@
       if (!state.achievements.includes(a.id) && a.check(state, ctx)) {
         state.achievements.push(a.id);
         unlockedAny = true;
-        showToast(`Ачивка: ${a.name}`, a.icon, true);
+        showToast(`Ачивка: ${a.name}`, getAchievementIcon(a), true);
       }
     }
     if (unlockedAny) {
@@ -1477,7 +1506,7 @@
     } else if (!activeTab && affBld > 0) {
       const cheapest = BUILDINGS.find(b => state.bananas >= getSingleCost(b, state.buildings[b.id] || 0));
       el.nextUpgradeStrip.classList.remove('hidden');
-      el.quickStripText.textContent = `${cheapest.icon} Можно купить: ${cheapest.name}`;
+      el.quickStripText.textContent = `${getBuildingIcon(cheapest)} Можно купить: ${cheapest.name}`;
       el.quickStripBtn.onclick = () => openTab('buildings');
     } else {
       el.nextUpgradeStrip.classList.add('hidden');
@@ -1636,7 +1665,7 @@
         return `
           <div class="shop-card-wrap">
             <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-bld="${b.id}" type="button">
-              <div class="card-icon">${b.icon}</div>
+              <div class="card-icon">${getBuildingIcon(b, hero)}</div>
               <div class="card-info">
                 <div class="card-title-row">
                   <span class="card-title">${b.name}${lv > 0 ? ` <small style="color:#67e8f9">Ур.${lv}</small>` : ''}</span>
@@ -1668,9 +1697,11 @@
 
     if (activeTab === 'upgrades') {
       const hero = getHero();
-      el.drawerSubBar.innerHTML = UPGRADE_CATS.map(c =>
-        `<button type="button" class="filter-chip ${upgFilter === c.id ? 'active' : ''}" data-ufilter="${c.id}">${c.label}</button>`
-      ).join('');
+      const helperLabel = getHelperTabLabel(hero);
+      el.drawerSubBar.innerHTML = UPGRADE_CATS.map(c => {
+        const label = c.id === 'kitten' ? helperLabel : c.label;
+        return `<button type="button" class="filter-chip ${upgFilter === c.id ? 'active' : ''}" data-ufilter="${c.id}">${label}</button>`;
+      }).join('');
       el.drawerSubBar.querySelectorAll('[data-ufilter]').forEach(btn => {
         btn.addEventListener('click', () => {
           upgFilter = btn.dataset.ufilter;
@@ -1686,19 +1717,20 @@
       el.buyAllUpgBtn.disabled = !anyAff;
 
       if (list.length === 0) {
-        el.drawerBody.innerHTML = `<div class="empty-note">В этой вкладке пока нет новых улучшений.<br/>Кликай и покупай здания — откроются тиры, котята и синергии!</div>`;
+        el.drawerBody.innerHTML = `<div class="empty-note">В этой вкладке пока нет новых улучшений.<br/>Кликай и покупай здания — откроются тиры, ${helperLabel.toLowerCase()} и синергии!</div>`;
         return;
       }
 
       const html = list.map(u => {
         const can = state.bananas >= u.cost;
+        const du = getUpgradeDisplay(u, hero);
         const catClass = u.cat === 'kitten' ? 'cat-kitten' : u.cat === 'synergy' ? 'cat-synergy' : u.cat === 'event' ? 'cat-event' : '';
         return `
           <button class="shop-card ${can ? 'affordable' : 'locked'}" data-buy-upg="${u.id}" type="button">
-            <div class="card-icon">${u.icon}</div>
+            <div class="card-icon">${du.icon}</div>
             <div class="card-info">
               <div class="card-title-row">
-                <span class="card-title">${escapeHtml(u.name)}</span>
+                <span class="card-title">${escapeHtml(du.name)}</span>
                 <span class="tier-tag ${catClass}">${escapeHtml(u.tier || 'Тир')}</span>
               </div>
               <div class="card-desc">${escapeHtml(u.desc)}</div>
@@ -1723,11 +1755,12 @@
       let milkTier = MILK_TIERS[0];
       for (const mt of MILK_TIERS) if (unlocked >= mt.min) milkTier = mt;
 
+      const hero = getHero();
       const grid = ACHIEVEMENTS.map(a => {
         const ok = state.achievements.includes(a.id);
         return `
           <div class="ach-card ${ok ? 'unlocked' : ''}">
-            <div class="ach-emoji">${ok ? a.icon : '🔒'}</div>
+            <div class="ach-emoji">${ok ? getAchievementIcon(a, hero) : '🔒'}</div>
             <div class="ach-name">${ok ? escapeHtml(a.name) : 'Секрет'}</div>
             <div class="ach-desc">${escapeHtml(a.desc)}</div>
           </div>
