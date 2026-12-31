@@ -8,7 +8,7 @@
   } = D;
 
   const SAVE_KEY = 'neon_banana_clicker_save_v1';
-  const WEB_VERSION = '2.0.0';
+  const WEB_VERSION = '2.0.1';
   const COST_MULT = 1.15;
   const LUMP_GROW_SEC = 4 * 3600; // 1 star crystal every 4h (+ faster via prestige/events)
 
@@ -674,7 +674,7 @@
 
     el.heroSwitchIcon.textContent = hero.icon;
     el.heroSwitchName.textContent = hero.name;
-    el.heroSwitchPerk.textContent = hero.perkTitle.replace('ко всему доходу', 'доход').replace('сильнее бонус молока (ачивок)', 'молоко').replace('чаще золотые и редкие события', 'события').replace('шанс крита и +20% сила крита', 'крит');
+    el.heroSwitchPerk.textContent = hero.perkTitle.replace('ко всему доходу', 'доход').replace('сильнее бонус молока ачивок', 'молоко').replace('чаще золотые и редкие события', 'события').replace('шанс крита и +20% сила крита', 'крит');
     el.heroUnitLabel.textContent = hero.unit;
     el.heroSvgHost.innerHTML = HERO_SVGS[hero.id] || HERO_SVGS.banana;
     el.bananaBtn.setAttribute('aria-label', `Кликнуть: ${hero.name}`);
@@ -1490,7 +1490,7 @@
     if (otaReadyInfo) {
       el.otaBanner.classList.remove('hidden');
       el.otaBannerText.textContent = otaReadyInfo.kind === 'apk'
-        ? `Доступна новая сборка APK v${otaReadyInfo.version} — нажми в «Ещё»`
+        ? `Доступна новая сборка APK v${otaReadyInfo.version} — нажми для установки`
         : `Готово обновление v${otaReadyInfo.version} — нажми для перезапуска`;
     }
     void hero;
@@ -1774,7 +1774,7 @@
           <button id="resetBtn" class="danger-btn" type="button">🗑️ Сбросить весь прогресс</button>
         </div>
         <div class="hero-sub" style="text-align:center;margin-top:12px;font-size:11px;opacity:0.68;">
-          Neon Clicker v${escapeHtml(WEB_VERSION)}<br/>${escapeHtml(devInfo)}
+          CaP-C v${escapeHtml(WEB_VERSION)}<br/>${escapeHtml(devInfo)}
         </div>
       `;
 

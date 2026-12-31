@@ -307,7 +307,7 @@
       shortRate: 'МПС',
       particle: '🐾',
       critParticle: '💖',
-      perkTitle: '+15% сильнее бонус молока (ачивок)',
+      perkTitle: '+15% сильнее бонус молока ачивок',
       perkType: 'milkBonus',
       perkValue: 0.15,
       theme: {

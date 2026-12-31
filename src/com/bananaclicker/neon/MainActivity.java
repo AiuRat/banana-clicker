@@ -52,8 +52,11 @@ import java.security.MessageDigest;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -66,7 +69,7 @@ public class MainActivity extends Activity {
     private static final String KEY_LAST_CRASH = "last_crash_log";
     private static final String KEY_OTA_ACTIVE_VER = "ota_active_web_ver";
     private static final String KEY_OTA_BAD_VER = "ota_bad_web_ver";
-    private static final String KEY_OTA_LAST_CHECK = "ota_last_check_ms";
+    private static final String KEY_OTA_LAST_CHECK_DAY = "ota_last_check_day";
 
     private static final String BUNDLED_URL = "file:///android_asset/index.html";
     private static final String ALLOWED_ASSET_PREFIX = "file:///android_asset/";
@@ -84,9 +87,8 @@ public class MainActivity extends Activity {
     private static final int MAX_MANIFEST_BYTES = 32_768;
     private static final int MAX_WEB_FILE_BYTES = 1_048_576; // 1 MB per asset file
     private static final int MAX_APK_BYTES = 15_728_640; // 15 MB
-    private static final long AUTO_CHECK_INTERVAL_MS = 5 * 60_000L;
     private static final long OTA_HEALTH_TIMEOUT_MS = 6_000L;
-    private static final String BUNDLED_WEB_VERSION = "2.0.0";
+    private static final String BUNDLED_WEB_VERSION = "2.0.1";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();
@@ -305,6 +307,11 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 pageLoaded = true;
                 pushInsetsToWebView();
+                if (pendingApkVersion != null) {
+                    notifyJsOta("apk", pendingApkVersion, "Готова новая версия APK v" + pendingApkVersion);
+                } else if (pendingWebVersion != null) {
+                    notifyJsOta("web", pendingWebVersion, "Скачано обновление v" + pendingWebVersion + "!");
+                }
             }
 
             @Override
@@ -344,13 +351,17 @@ public class MainActivity extends Activity {
     }
 
     // ===================== SECURE OTA ENGINE =====================
+    private String todayKey() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
     private void checkForUpdatesInternal(boolean manual) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        if (!manual && now - prefs.getLong(KEY_OTA_LAST_CHECK, 0L) < AUTO_CHECK_INTERVAL_MS) {
+        String today = todayKey();
+        if (!manual && today.equals(prefs.getString(KEY_OTA_LAST_CHECK_DAY, ""))) {
             return;
         }
-        prefs.edit().putLong(KEY_OTA_LAST_CHECK, now).apply();
+        prefs.edit().putString(KEY_OTA_LAST_CHECK_DAY, today).apply();
 
         otaExecutor.execute(() -> {
             try {
@@ -515,7 +526,7 @@ public class MainActivity extends Activity {
         conn.setReadTimeout(12000);
         conn.setRequestMethod("GET");
         conn.setRequestProperty("Cache-Control", "no-cache");
-        conn.setRequestProperty("User-Agent", "NeonClicker/" + getCurrentVersionName());
+        conn.setRequestProperty("User-Agent", "CaP-C/" + getCurrentVersionName());
         try {
             int code = conn.getResponseCode();
             if (code != 200) throw new IllegalStateException("HTTP " + code);
@@ -627,7 +638,7 @@ public class MainActivity extends Activity {
             tv.setTextSize(13f);
             tv.setPadding(48, 96, 48, 96);
             tv.setGravity(Gravity.START);
-            tv.setText("Neon Clicker не смог запуститься.\n\n"
+            tv.setText("CaP-C не смог запуститься.\n\n"
                     + "Устройство: " + Build.MANUFACTURER + " " + Build.MODEL
                     + " (Android " + Build.VERSION.RELEASE + ")\n\n"
                     + "Ошибка:\n" + Log.getStackTraceString(t));
@@ -745,6 +756,7 @@ public class MainActivity extends Activity {
                 webView.onResume();
                 webView.evaluateJavascript("window.__bananaResume && window.__bananaResume();", null);
             }
+            checkForUpdatesInternal(false);
         } catch (Throwable ignored) {}
     }
 
@@ -891,7 +903,7 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 intent.setType("text/plain");
                 intent.putExtra(Intent.EXTRA_TEXT, text);
-                Intent chooser = Intent.createChooser(intent, "Поделиться сейвом Neon Clicker");
+                Intent chooser = Intent.createChooser(intent, "Поделиться сейвом CaP-C");
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(chooser);
             } catch (Throwable ignored) {}
